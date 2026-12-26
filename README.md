@@ -153,10 +153,16 @@ Copy `.env.template` to `.env.local` for local development. Set the same variabl
 Requirements: Node.js 18.17+ (Node 22 LTS recommended on Vercel), Yarn 1.x.
 
 ```bash
-npx yarn@1.22.19 install --frozen-lockfile
 cp .env.template .env.local   # fill in OPENAI_API_KEY and CODE
-npx yarn@1.22.19 build
-npx next start -p 3000
+./run.sh                      # installs deps if needed, builds and starts on :3000
+```
+
+Other modes:
+
+```bash
+./run.sh dev                  # Next.js dev server
+./run.sh build                # build only
+PORT=4000 ./run.sh            # custom port
 ```
 
 Open `http://localhost:3000`, enter the password from `CODE`, and start chatting.
