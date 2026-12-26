@@ -8,7 +8,7 @@
 
 A private, password-protected chat interface for [TokenHarbor](https://tokenharbor.ai) models, built on a fork of [NextChat](https://github.com/ChatGPTNextWeb/NextChat).
 
-[Live app](https://phchat.vercel.app) · [Repository](https://github.com/parvezhossainme/phChat) · [Upstream NextChat](https://github.com/ChatGPTNextWeb/NextChat)
+[Live app](https://phchat-pink.vercel.app) · [Repository](https://github.com/parvezhossainme/phChat) · [Upstream NextChat](https://github.com/ChatGPTNextWeb/NextChat)
 
 </div>
 
@@ -167,7 +167,7 @@ Open `http://localhost:3000`, enter the password from `CODE`, and start chatting
 2. Framework preset: **Next.js**. Install command `yarn install`, build command `yarn build`, output handled by Next.js.
 3. Add the environment variables above to **Production** (and Preview if desired).
 4. Push to `main` → automatic production deployment. HTTPS is enabled by Vercel.
-5. Preferred domain: `https://phchat.vercel.app`.
+5. Production URL: `https://phchat-pink.vercel.app` (`phchat.vercel.app` is already taken by another Vercel account, so Vercel assigned the `phchat-pink` subdomain).
 
 No paid add-ons, databases, storage or monitoring are used.
 
