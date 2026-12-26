@@ -80,3 +80,22 @@
     }
   }
 }
+
+
+/* phChat design system overrides */
+.message-selector {
+  .messages {
+    border-radius: var(--ph-radius-sm);
+    background-color: var(--white);
+  }
+
+  .message {
+    font-family: var(--ph-mono);
+    font-size: 12px;
+
+    &-selected {
+      background-color: var(--hover-color);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+  }
+}

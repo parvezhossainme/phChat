@@ -29,3 +29,27 @@
   border-radius: 6px;
   background-color: var(--gray);
 }
+
+
+/* phChat design system overrides */
+.artifacts {
+  &-header {
+    background: var(--second);
+    border-bottom: var(--border-in-light);
+  }
+
+  &-title {
+    font-family: var(--ph-mono);
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  &-content {
+    background-color: var(--second);
+  }
+}
+
+.artifacts-iframe {
+  border-radius: var(--ph-radius-sm);
+  background-color: var(--gray);
+}

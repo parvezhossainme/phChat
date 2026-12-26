@@ -1,0 +1,334 @@
+/* phChat theme layer — original styles inspired by the D-Modem brand palette:
+   dark navy #0a0f1c, panel #121a2e, text #e8f0ff, muted #7f8bab,
+   carrier green #3dff9a and Rainbow Books stripes. */
+
+.ph-rainbow-bar {
+  height: 4px;
+  width: 100%;
+  background: var(--ph-rainbow);
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------------------
+   Markdown palette (overrides markdown.scss tokens)
+   --------------------------------------------------------------------------- */
+@mixin ph-markdown-light {
+  color-scheme: light;
+  --color-prettylights-syntax-comment: #5a6380;
+  --color-prettylights-syntax-constant: #b45309;
+  --color-prettylights-syntax-entity: #7c3aed;
+  --color-prettylights-syntax-storage-modifier-import: #0a0f1c;
+  --color-prettylights-syntax-entity-tag: #0a8a55;
+  --color-prettylights-syntax-keyword: #7c3aed;
+  --color-prettylights-syntax-string: #0a7a45;
+  --color-prettylights-syntax-variable: #b45309;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #c8102e;
+  --color-prettylights-syntax-invalid-illegal-text: #f2f4fa;
+  --color-prettylights-syntax-invalid-illegal-bg: #c8102e;
+  --color-prettylights-syntax-carriage-return-text: #f2f4fa;
+  --color-prettylights-syntax-carriage-return-bg: #c8102e;
+  --color-prettylights-syntax-string-regexp: #0a7a45;
+  --color-prettylights-syntax-markup-list: #b45309;
+  --color-prettylights-syntax-markup-heading: #1d4ed8;
+  --color-prettylights-syntax-markup-italic: #0a0f1c;
+  --color-prettylights-syntax-markup-bold: #0a0f1c;
+  --color-prettylights-syntax-markup-deleted-text: #c8102e;
+  --color-prettylights-syntax-markup-deleted-bg: rgba(200, 16, 46, 0.12);
+  --color-prettylights-syntax-markup-inserted-text: #0a7a45;
+  --color-prettylights-syntax-markup-inserted-bg: rgba(10, 138, 85, 0.12);
+  --color-prettylights-syntax-markup-changed-text: #b45309;
+  --color-prettylights-syntax-markup-changed-bg: rgba(255, 138, 61, 0.16);
+  --color-prettylights-syntax-markup-ignored-text: #5a6380;
+  --color-prettylights-syntax-markup-ignored-bg: #e9eef8;
+  --color-prettylights-syntax-meta-diff-range: #7c3aed;
+  --color-prettylights-syntax-brackethighlighter-angle: #5a6380;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #8a94b0;
+  --color-prettylights-syntax-constant-other-reference-link: #1d4ed8;
+  --color-fg-default: #0a0f1c;
+  --color-fg-muted: #4b5675;
+  --color-fg-subtle: #5a6380;
+  --color-canvas-default: transparent;
+  --color-canvas-subtle: #e9eef8;
+  --color-border-default: #cdd6e8;
+  --color-border-muted: #dde4f0;
+  --color-neutral-muted: rgba(90, 99, 128, 0.14);
+  --color-accent-fg: #0a8a55;
+  --color-accent-emphasis: #0a8a55;
+  --color-attention-subtle: rgba(255, 210, 61, 0.25);
+  --color-danger-fg: #c8102e;
+}
+
+@mixin ph-markdown-dark {
+  color-scheme: dark;
+  --color-prettylights-syntax-comment: #7f8bab;
+  --color-prettylights-syntax-constant: #ff8a3d;
+  --color-prettylights-syntax-entity: #a66bff;
+  --color-prettylights-syntax-storage-modifier-import: #e8f0ff;
+  --color-prettylights-syntax-entity-tag: #3ddc84;
+  --color-prettylights-syntax-keyword: #a66bff;
+  --color-prettylights-syntax-string: #3ddc84;
+  --color-prettylights-syntax-variable: #ff8a3d;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #ff4d5e;
+  --color-prettylights-syntax-invalid-illegal-text: #0a0f1c;
+  --color-prettylights-syntax-invalid-illegal-bg: #ff4d5e;
+  --color-prettylights-syntax-carriage-return-text: #0a0f1c;
+  --color-prettylights-syntax-carriage-return-bg: #ff4d5e;
+  --color-prettylights-syntax-string-regexp: #3ddc84;
+  --color-prettylights-syntax-markup-list: #ffd23d;
+  --color-prettylights-syntax-markup-heading: #3d8bff;
+  --color-prettylights-syntax-markup-italic: #e8f0ff;
+  --color-prettylights-syntax-markup-bold: #e8f0ff;
+  --color-prettylights-syntax-markup-deleted-text: #ffd0d6;
+  --color-prettylights-syntax-markup-deleted-bg: rgba(255, 77, 94, 0.22);
+  --color-prettylights-syntax-markup-inserted-text: #c9ffe0;
+  --color-prettylights-syntax-markup-inserted-bg: rgba(61, 220, 132, 0.16);
+  --color-prettylights-syntax-markup-changed-text: #ffe2c8;
+  --color-prettylights-syntax-markup-changed-bg: rgba(255, 138, 61, 0.18);
+  --color-prettylights-syntax-markup-ignored-text: #7f8bab;
+  --color-prettylights-syntax-markup-ignored-bg: #1a2540;
+  --color-prettylights-syntax-meta-diff-range: #a66bff;
+  --color-prettylights-syntax-brackethighlighter-angle: #7f8bab;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #4a5677;
+  --color-prettylights-syntax-constant-other-reference-link: #3d8bff;
+  --color-fg-default: #e8f0ff;
+  --color-fg-muted: #93a0c0;
+  --color-fg-subtle: #7f8bab;
+  --color-canvas-default: transparent;
+  --color-canvas-subtle: #0d1527;
+  --color-border-default: rgba(232, 240, 255, 0.16);
+  --color-border-muted: rgba(232, 240, 255, 0.1);
+  --color-neutral-muted: rgba(127, 139, 171, 0.2);
+  --color-accent-fg: #3dff9a;
+  --color-accent-emphasis: #3ddc84;
+  --color-attention-subtle: rgba(255, 210, 61, 0.12);
+  --color-danger-fg: #ff4d5e;
+}
+
+:root {
+  @include ph-markdown-light;
+}
+
+.light {
+  @include ph-markdown-light;
+}
+
+.dark {
+  @include ph-markdown-dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include ph-markdown-dark;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Markdown rendering
+   --------------------------------------------------------------------------- */
+.markdown-body {
+  font-size: 14px;
+  line-height: 1.6;
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  blockquote {
+    margin: 10px 0;
+    padding: 6px 14px;
+    border-left: 3px solid var(--primary);
+    background: color-mix(in srgb, var(--primary) 7%, transparent);
+    border-radius: 0 6px 6px 0;
+    color: var(--color-fg-muted);
+    font-family: var(--ph-mono);
+    font-size: 0.92em;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  table th,
+  table td {
+    border-color: var(--color-border-default);
+  }
+
+  table tr {
+    background-color: transparent;
+    border-color: var(--color-border-muted);
+  }
+
+  table tr:nth-child(2n) {
+    background-color: var(--color-canvas-subtle);
+  }
+
+  hr {
+    background-color: var(--color-border-default);
+  }
+
+  code,
+  pre,
+  tt {
+    font-family: var(--ph-mono);
+  }
+
+  :not(pre) > code {
+    background: var(--color-canvas-subtle);
+    border: 1px solid var(--color-border-muted);
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 0.9em;
+  }
+
+  pre {
+    background: #0d1527;
+    color: #e8f0ff;
+    border: 1px solid rgba(232, 240, 255, 0.12);
+    border-radius: 8px;
+    overflow: hidden;
+
+    code {
+      background: transparent;
+      border: none;
+      padding: 1em;
+      color: #e8f0ff;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+  }
+
+  /* Syntax highlighting: Rainbow Books on a dark terminal panel */
+  .hljs {
+    background: #0d1527;
+    color: #e8f0ff;
+  }
+
+  .hljs-comment,
+  .hljs-meta {
+    color: #7f8bab;
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-name,
+  .hljs-tag,
+  .hljs-attr,
+  .hljs-operator,
+  .hljs-property,
+  .hljs-subst,
+  .hljs-title.class_,
+  .hljs-title.class_.inherited__ {
+    color: #a66bff;
+  }
+
+  .hljs-string,
+  .hljs-addition,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-quote,
+  .hljs-regexp,
+  .hljs-selector-class,
+  .hljs-selector-id,
+  .hljs-selector-pseudo,
+  .hljs-template-tag {
+    color: #3ddc84;
+  }
+
+  .hljs-number,
+  .hljs-literal,
+  .hljs-params,
+  .hljs-template-variable,
+  .hljs-variable,
+  .hljs-built_in,
+  .hljs-type,
+  .hljs-attribute,
+  .hljs-doctag {
+    color: #ff8a3d;
+  }
+
+  .hljs-link,
+  .hljs-code,
+  .hljs-formula,
+  .hljs-section,
+  .hljs-title,
+  .hljs-title.function_ {
+    color: #3d8bff;
+  }
+
+  .hljs-deletion,
+  .hljs-variable.language_,
+  .hljs-selector-attr,
+  .hljs-template-tag,
+  .hljs-meta .hljs-keyword {
+    color: #ff4d5e;
+  }
+
+  .hljs-punctuation {
+    color: #e8f0ff;
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: 700;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Global chrome
+   --------------------------------------------------------------------------- */
+.modal-mask {
+  background-color: rgba(4, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.light .modal-mask {
+  background-color: rgba(10, 15, 28, 0.38);
+}
+
+.password-input-container {
+  .password-eye {
+    color: var(--ph-muted);
+  }
+}
+
+.error {
+  border-radius: var(--ph-radius);
+  border: 1px solid rgba(255, 77, 94, 0.4);
+  box-shadow: var(--card-shadow);
+}
+
+/* Rainbow accent on primary surfaces */
+.ph-rainbow-top {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--ph-rainbow);
+    z-index: 5;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

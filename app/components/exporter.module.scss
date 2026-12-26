@@ -269,3 +269,12 @@
 
   .default-theme {}
 }
+
+/* phChat design system overrides */
+.chat-info {
+  font-family: var(--ph-mono);
+
+  .main-title {
+    font-family: var(--ph-mono);
+  }
+}

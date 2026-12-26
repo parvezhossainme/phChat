@@ -1,17 +1,30 @@
 <svg width="48" height="48" viewBox="24 24 464 464" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="phchat-bot-bg" x1="72" y1="56" x2="440" y2="456" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6366F1"/>
-      <stop offset="0.55" stop-color="#4F46E5"/>
-      <stop offset="1" stop-color="#0EA5E9"/>
-    </linearGradient>
+    <clipPath id="phchat-bot-clip">
+      <rect x="24" y="24" width="464" height="464" rx="112"/>
+    </clipPath>
+    <pattern id="phchat-bot-dots" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="22" cy="22" r="3" fill="#1e2b47"/>
+    </pattern>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#phchat-bot-bg)"/>
-  <path d="M192 144H320C355.346 144 384 172.654 384 208V320C384 355.346 355.346 384 320 384H248L184 440V384H192C156.654 384 128 355.346 128 320V208C128 172.654 156.654 144 192 144Z" fill="#FFFFFF"/>
-  <g stroke="#4F46E5" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M182 226V342"/>
-    <circle cx="218" cy="282" r="36"/>
-    <path d="M272 210V342"/>
-    <path d="M272 276C272 257.222 287.222 242 306 242C324.778 242 340 257.222 340 276V342"/>
+  <g clip-path="url(#phchat-bot-clip)">
+    <rect x="24" y="24" width="464" height="464" fill="#0a0f1c"/>
+    <rect x="24" y="24" width="464" height="464" fill="url(#phchat-bot-dots)"/>
+    <rect x="24" y="24" width="52" height="77.5" fill="#ff4d5e"/>
+    <rect x="24" y="101.5" width="52" height="77.5" fill="#ff8a3d"/>
+    <rect x="24" y="179" width="52" height="77.5" fill="#ffd23d"/>
+    <rect x="24" y="256.5" width="52" height="77.5" fill="#3ddc84"/>
+    <rect x="24" y="334" width="52" height="77.5" fill="#3d8bff"/>
+    <rect x="24" y="411.5" width="52" height="76.5" fill="#a66bff"/>
+    <rect x="76" y="24" width="4" height="464" fill="#0a0f1c"/>
+    <path d="M192 132H368A64 64 0 0 1 432 196V316A64 64 0 0 1 368 380H252L188 444V380H192A64 64 0 0 1 128 316V196A64 64 0 0 1 192 132Z" fill="#e8f0ff"/>
+    <g stroke="#0a0f1c" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M196 214V332"/>
+      <circle cx="234" cy="274" r="38"/>
+      <path d="M286 198V332"/>
+      <path d="M286 272C286 252.3 301.3 237 321 237C340.7 237 356 252.3 356 272V332"/>
+    </g>
+    <rect x="376" y="208" width="22" height="124" rx="6" fill="#3dff9a"/>
   </g>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="none" stroke="#22314f" stroke-width="6"/>
 </svg>

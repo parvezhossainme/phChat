@@ -106,3 +106,26 @@
     }
   }
 }
+
+
+/* phChat design system overrides */
+.mask-page .mask-page-body {
+  .mask-item {
+    font-family: var(--ph-mono);
+    border-left: 3px solid transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      border-left-color: var(--primary);
+      background-color: var(--hover-color);
+    }
+  }
+
+  .mask-name {
+    font-weight: 600;
+  }
+
+  .mask-info {
+    color: var(--ph-muted);
+  }
+}

@@ -80,3 +80,48 @@
     margin-left: 5px;
   }
 }
+
+
+/* phChat design system overrides */
+.icon-button {
+  border-radius: var(--ph-radius-sm);
+  border: var(--border-in-light);
+  background-color: var(--white);
+  color: var(--black);
+  font-family: var(--ph-mono);
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover,
+  &:focus {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  &.primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--ph-on-primary);
+    font-weight: 600;
+
+    path {
+      fill: var(--ph-on-primary) !important;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: var(--primary);
+      color: var(--ph-on-primary);
+      filter: brightness(1.06);
+    }
+  }
+}
+
+.shadow {
+  box-shadow: var(--card-shadow);
+}
+
+.icon-button-text {
+  font-family: var(--ph-mono);
+  font-size: 12px;
+}

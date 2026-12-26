@@ -78,3 +78,18 @@
     overflow:visible ;
   }
 }
+
+
+/* phChat design system overrides */
+.settings {
+  background-color: transparent;
+}
+
+.user-prompt-list {
+  border-radius: var(--ph-radius-sm);
+  background-color: var(--white);
+}
+
+.user-prompt-title {
+  font-family: var(--ph-mono);
+}

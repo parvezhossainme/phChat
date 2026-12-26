@@ -123,3 +123,38 @@
     }
   }
 }
+
+
+/* phChat design system overrides */
+.new-chat {
+  .title {
+    font-family: var(--ph-mono);
+    letter-spacing: -0.03em;
+
+    &::after {
+      content: "_";
+      color: var(--primary);
+    }
+  }
+
+  .sub-title {
+    color: var(--ph-muted);
+    font-family: var(--ph-mono);
+    font-size: 12px;
+  }
+
+  .mask-cards .mask-card {
+    border-radius: var(--ph-radius);
+    border-left: 3px solid var(--primary);
+  }
+
+  .masks .mask-row .mask {
+    border-radius: var(--ph-radius-sm);
+    border-left: 3px solid var(--primary);
+    font-family: var(--ph-mono);
+
+    &:hover {
+      border-color: var(--primary);
+    }
+  }
+}

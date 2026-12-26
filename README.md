@@ -44,6 +44,15 @@ phChat is a personal deployment of NextChat configured for a small group of invi
 - Light / dark / auto themes, responsive desktop and mobile layouts
 - English and Bengali UI translations (plus upstream locales)
 
+## Design system
+
+phChat uses a dark-first, technical visual language inspired by the [D-Modem brand](https://github.com/D-Modem/brand) (palette, typography and motifs only — all phChat CSS, SVG and icons are original, and no AGPL-3.0 assets or code are copied):
+
+- **Palette:** background `#0a0f1c`, panels `#121a2e` / `#0d1527`, text `#e8f0ff`, muted `#7f8bab`, carrier-green accent `#3dff9a`. Rainbow Books stripes: red `#ff4d5e`, orange `#ff8a3d`, yellow `#ffd23d`, green `#3ddc84`, blue `#3d8bff`, purple `#a66bff`.
+- **Typography:** system UI font for body text; Sauce Code Pro / Source Code Pro / system monospace for labels, model names, inputs, metadata and code (no external font requests).
+- **Motifs:** QAM-constellation dot-grid background, 3–4px rainbow stripe on the app/auth frame, green left-border accents on selected cards and chat items, dark terminal code blocks with rainbow syntax highlighting.
+- **Themes:** dark is the default for new users; light theme is fully supported and switchable in Settings (`Theme`). Tokens live in `app/styles/globals.scss`, with markdown/highlight overrides in `app/styles/phchat-theme.scss`.
+
 ## TokenHarbor integration
 
 Verified against the live TokenHarbor documentation and API on **2026-12-26**:
