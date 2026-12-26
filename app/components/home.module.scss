@@ -436,3 +436,11 @@
   color: var(--primary);
   opacity: 0.85;
 }
+
+.sidebar-logout {
+  &:hover,
+  &:focus {
+    border-color: #ff4d5e !important;
+    color: #ff4d5e !important;
+  }
+}

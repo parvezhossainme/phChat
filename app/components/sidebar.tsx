@@ -12,8 +12,10 @@ import MaskIcon from "../icons/mask.svg";
 import McpIcon from "../icons/mcp.svg";
 import DragIcon from "../icons/drag.svg";
 import DiscoveryIcon from "../icons/discovery.svg";
+import PowerIcon from "../icons/power.svg";
 
 import Locale from "../locales";
+import { logoutClient } from "../lib/client-auth";
 
 import { useAppConfig, useChatStore } from "../store";
 
@@ -344,6 +346,19 @@ export function SideBar(props: { className?: string }) {
                   shadow
                 />
               </a>
+            </div>
+            <div className={styles["sidebar-action"]}>
+              <IconButton
+                aria={Locale.Settings.Account.Logout}
+                title={Locale.Settings.Account.Logout}
+                icon={<PowerIcon />}
+                className={styles["sidebar-logout"]}
+                onClick={async () => {
+                  await logoutClient();
+                  navigate(Path.Auth);
+                }}
+                shadow
+              />
             </div>
           </>
         }
