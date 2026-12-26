@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSideConfig } from "../config/server";
 import { isAllowedPhChatModel } from "../config/phchat";
 import { getClientIp, rateLimit } from "./rate-limit";
+import type { AuthedRequest } from "./auth";
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB practical cap
 const CHAT_PATH = "v1/chat/completions";
@@ -31,10 +32,18 @@ export async function requestOpenai(req: NextRequest) {
   }
 
   const ip = getClientIp(req);
-  const limit = rateLimit(`chat:${ip}`, 60, 60 * 1000);
-  if (!limit.ok) {
+  const user = (req as AuthedRequest).__phchatUser;
+  const ipLimit = rateLimit(`chat:${ip}`, 60, 60 * 1000);
+  const userLimit = rateLimit(
+    `chat-user:${user?.id ?? ip}`,
+    60,
+    60 * 1000,
+  );
+  if (!ipLimit.ok || !userLimit.ok) {
     return jsonError("too many requests, please slow down", 429, {
-      "Retry-After": String(limit.retryAfterSeconds),
+      "Retry-After": String(
+        Math.max(ipLimit.retryAfterSeconds, userLimit.retryAfterSeconds),
+      ),
     });
   }
 

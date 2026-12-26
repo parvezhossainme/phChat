@@ -82,6 +82,7 @@ import { nanoid } from "nanoid";
 import { useMaskStore } from "../store/mask";
 import { ProviderType } from "../utils/cloud";
 import { TTSConfigList } from "./tts-config";
+import { logoutClient } from "../lib/client-auth";
 import { RealtimeConfigList } from "./realtime-chat/realtime-config";
 
 function EditPromptModal(props: { id: string; onClose: () => void }) {
@@ -615,12 +616,6 @@ export function Settings() {
     });
   }
 
-  const enabledAccessControl = useMemo(
-    () => accessStore.enabledAccessControl(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-
   const promptStore = usePromptStore();
   const builtinCount = SearchService.count.builtin;
   const customCount = promptStore.getUserPrompts().length ?? 0;
@@ -653,21 +648,24 @@ export function Settings() {
   }, []);
 
   const clientConfig = useMemo(() => getClientConfig(), []);
-  const showAccessCode = enabledAccessControl && !clientConfig?.isApp;
 
-  const accessCodeComponent = showAccessCode && (
+  const accountComponent = (
     <ListItem
-      title={Locale.Settings.Access.AccessCode.Title}
-      subTitle={Locale.Settings.Access.AccessCode.SubTitle}
+      title={Locale.Settings.Account.Title}
+      subTitle={`${accessStore.user?.email ?? ""} · ${
+        Locale.Settings.Account.Role
+      }: ${
+        accessStore.user?.role === "ADMIN"
+          ? Locale.Settings.Account.Admin
+          : Locale.Settings.Account.User
+      }`}
     >
-      <PasswordInput
-        value={accessStore.accessCode}
-        type="text"
-        placeholder={Locale.Settings.Access.AccessCode.Placeholder}
-        onChange={(e) => {
-          accessStore.update(
-            (access) => (access.accessCode = e.currentTarget.value),
-          );
+      <IconButton
+        icon={<ResetIcon />}
+        text={Locale.Settings.Account.Logout}
+        onClick={async () => {
+          await logoutClient();
+          navigate(Path.Auth);
         }}
       />
     </ListItem>
@@ -1742,7 +1740,7 @@ export function Settings() {
         </List>
 
         <List id={SlotID.CustomModel}>
-          {accessCodeComponent}
+          {accountComponent}
 
           {!accessStore.hideUserApiKey && (
             <>

@@ -1,81 +1,50 @@
 import { NextRequest } from "next/server";
 import { getServerSideConfig } from "../config/server";
-import md5 from "spark-md5";
-import { ACCESS_CODE_PREFIX, ModelProvider } from "../constant";
+import { ModelProvider } from "../constant";
+import { getSessionUser, PublicUser } from "../lib/auth";
 
-function getIP(req: NextRequest) {
-  let ip = req.ip ?? req.headers.get("x-real-ip");
-  const forwardedFor = req.headers.get("x-forwarded-for");
-
-  if (!ip && forwardedFor) {
-    ip = forwardedFor.split(",").at(0) ?? "";
-  }
-
-  return ip;
-}
-
-function parseApiKey(bearToken: string) {
-  const token = bearToken.trim().replaceAll("Bearer ", "").trim();
-  const isApiKey = !token.startsWith(ACCESS_CODE_PREFIX);
-
-  return {
-    accessCode: isApiKey ? "" : token.slice(ACCESS_CODE_PREFIX.length),
-    apiKey: isApiKey ? token : "",
-  };
-}
+export type AuthedRequest = NextRequest & { __phchatUser?: PublicUser };
 
 /**
- * Check a plain-text access code against the hashed allowlist from CODE.
+ * Authenticate an API request using the HttpOnly session cookie stored in
+ * Postgres (see app/lib/auth.ts), then inject the server-side API key.
+ *
+ * Client-supplied API keys are never used.
  */
-export function isValidAccessCode(code: string | undefined | null): boolean {
-  if (!code) return false;
-  const serverConfig = getServerSideConfig();
-  if (!serverConfig.needCode) return false;
-  const hashedCode = md5.hash(code.trim()).trim();
-  return serverConfig.codes.has(hashedCode);
-}
-
-export function auth(req: NextRequest, modelProvider: ModelProvider) {
-  const authToken = req.headers.get("Authorization") ?? "";
-
-  // check if it is openai api key or user token
-  const { accessCode, apiKey } = parseApiKey(authToken);
-
+export async function auth(req: NextRequest, modelProvider: ModelProvider) {
   const serverConfig = getServerSideConfig();
 
-  // Fail closed: phChat must always be protected by an access code.
-  if (!serverConfig.needCode) {
-    return {
-      error: true,
-      msg: "access code is not configured on the server",
-    };
-  }
-
-  // Never expose the access code or its hash in logs.
-  console.log(
-    "[Auth]",
-    new Date().toISOString(),
-    "ip:",
-    getIP(req) ?? "unknown",
-    "hasAccessCode:",
-    !!accessCode,
-  );
-
-  if (serverConfig.hideUserApiKey && !!apiKey) {
+  if (
+    serverConfig.hideUserApiKey &&
+    req.headers.get("Authorization")?.trim()
+  ) {
     return {
       error: true,
       msg: "you are not allowed to access with your own api key",
     };
   }
 
-  // A valid access code is always required (user-supplied API keys are
-  // disabled via HIDE_USER_API_KEY=1 in production).
-  if (!isValidAccessCode(accessCode)) {
+  let user: PublicUser | null = null;
+  try {
+    user = await getSessionUser(req);
+  } catch (e) {
+    console.error("[Auth] session lookup failed", (e as Error)?.name);
     return {
       error: true,
-      msg: !accessCode ? "empty access code" : "wrong access code",
+      msg: "authentication service unavailable",
     };
   }
+
+  if (!user) {
+    return {
+      error: true,
+      msg: "unauthorized",
+    };
+  }
+
+  // Attach the authenticated user for downstream rate limiting. This is set
+  // in-memory on the request object, never read from client headers.
+  (req as AuthedRequest).__phchatUser = user;
 
   // Inject the server-side API key. The client never sees it.
   let systemApiKey: string | undefined;
@@ -128,7 +97,6 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
   }
 
   if (!systemApiKey) {
-    // Fail closed: never forward the access code to an upstream provider.
     console.error("[Auth] server api key is not configured");
     return {
       error: true,
@@ -136,10 +104,10 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
     };
   }
 
-  console.log("[Auth] use system api key");
   req.headers.set("Authorization", `Bearer ${systemApiKey}`);
 
   return {
     error: false,
+    user,
   };
 }

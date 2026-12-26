@@ -32,7 +32,6 @@ import clsx from "clsx";
 import PlayIcon from "../icons/play.svg";
 import StopIcon from "../icons/pause.svg";
 import { Path } from "../constant";
-import { useAccessStore } from "../store";
 
 interface ConfigProperty {
   type: string;
@@ -43,7 +42,8 @@ interface ConfigProperty {
 
 export function McpMarketPage() {
   const navigate = useNavigate();
-  const accessCode = useAccessStore((state) => state.accessCode);
+  // MCP is disabled on phChat; no access code is sent.
+  const accessCode = "";
   const [mcpEnabled, setMcpEnabled] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [userConfig, setUserConfig] = useState<Record<string, any>>({});

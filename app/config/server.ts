@@ -1,4 +1,3 @@
-import md5 from "spark-md5";
 import { DEFAULT_MODELS, DEFAULT_GA_ID } from "../constant";
 import { isGPT4Model } from "../utils/model";
 import {
@@ -13,7 +12,10 @@ declare global {
       PROXY_URL?: string; // docker only
 
       OPENAI_API_KEY?: string;
-      CODE?: string;
+      DATABASE_URL?: string;
+      DIRECT_URL?: string;
+      INVITE_CODE?: string;
+      SESSION_TTL_DAYS?: string;
 
       BASE_URL?: string;
       OPENAI_ORG_ID?: string; // openai only
@@ -104,19 +106,6 @@ declare global {
     }
   }
 }
-
-const ACCESS_CODES = (function getAccessCodes(): Set<string> {
-  const code = process.env.CODE;
-
-  try {
-    const codes = (code?.split(",") ?? [])
-      .filter((v) => !!v)
-      .map((v) => md5.hash(v.trim()));
-    return new Set(codes);
-  } catch (e) {
-    return new Set();
-  }
-})();
 
 function envFlag(name: string): boolean {
   const value = process.env[name];
@@ -272,9 +261,8 @@ export const getServerSideConfig = () => {
     gtmId: process.env.GTM_ID,
     gaId: process.env.GA_ID || DEFAULT_GA_ID,
 
-    needCode: ACCESS_CODES.size > 0,
-    code: process.env.CODE,
-    codes: ACCESS_CODES,
+    authRequired: true,
+    signupEnabled: !!(process.env.INVITE_CODE ?? "").trim(),
 
     proxyUrl: process.env.PROXY_URL,
     isVercel: !!process.env.VERCEL,

@@ -1,7 +1,6 @@
 import {
   Stability,
   StoreKey,
-  ACCESS_CODE_PREFIX,
   ApiPath,
 } from "@/app/constant";
 import { getBearerToken } from "@/app/client/api";
@@ -69,11 +68,6 @@ export const useSdStore = createPersistStore<
         if (accessStore.useCustomConfig) {
           prefix = accessStore.stabilityUrl || (ApiPath.Stability as string);
           bearerToken = getBearerToken(accessStore.stabilityApiKey);
-        }
-        if (!bearerToken && accessStore.enabledAccessControl()) {
-          bearerToken = getBearerToken(
-            ACCESS_CODE_PREFIX + accessStore.accessCode,
-          );
         }
         const headers = {
           Accept: "application/json",

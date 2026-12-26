@@ -572,7 +572,7 @@ export const useChatStore = createPersistStore(
 
         const mcpEnabled = await isMcpEnabled();
         const mcpSystemPrompt = mcpEnabled
-          ? await getMcpSystemPrompt(useAccessStore.getState().accessCode)
+          ? await getMcpSystemPrompt("")
           : "";
 
         var systemPrompts: ChatMessage[] = [];
@@ -851,11 +851,7 @@ export const useChatStore = createPersistStore(
             if (mcpRequest) {
               console.debug("[MCP Request]", mcpRequest);
 
-              executeMcpAction(
-                mcpRequest.clientId,
-                mcpRequest.mcp,
-                useAccessStore.getState().accessCode,
-              )
+              executeMcpAction(mcpRequest.clientId, mcpRequest.mcp, "")
                 .then((result) => {
                   console.log("[MCP Response]", result);
                   const mcpResponse =

@@ -6,7 +6,7 @@
 
 **Your personal multi-model AI assistant.**
 
-A private, password-protected chat interface for [TokenHarbor](https://tokenharbor.ai) models, built on a fork of [NextChat](https://github.com/ChatGPTNextWeb/NextChat).
+A private, multi-user chat interface for [TokenHarbor](https://tokenharbor.ai) models, built on a fork of [NextChat](https://github.com/ChatGPTNextWeb/NextChat).
 
 [Live app](https://phchat-pink.vercel.app) · [Repository](https://github.com/parvezhossainme/phChat) · [Upstream NextChat](https://github.com/ChatGPTNextWeb/NextChat)
 
@@ -16,19 +16,23 @@ A private, password-protected chat interface for [TokenHarbor](https://tokenharb
 
 ## Overview
 
-phChat is a personal deployment of NextChat configured for one user:
+phChat is a personal deployment of NextChat configured for a small group of invited users:
 
 - **One API provider** — every model goes through TokenHarbor's OpenAI-compatible endpoint. No OpenAI, Anthropic, Google or DeepSeek subscriptions are required.
 - **Free models by default** — new conversations start on the best verified free model (`deepseek-v4.1-flash:free`).
 - **Agent Pass models** — all 24 models covered by the TokenHarbor Agent Pass are available and clearly labelled.
 - **Server-enforced allowlist** — only verified Free / Agent Pass models can be called. Office/Frontier-only and wallet-billed models are hidden and rejected server-side; phChat never falls back to a billable model.
-- **Private by default** — a strong access password protects the API, the TokenHarbor key lives only on the server, and conversation history stays in the browser.
-- **Zero additional monthly cost** — Vercel Hobby (free) + TokenHarbor Free allowance and Agent Pass. No paid databases, storage, monitoring or dependencies.
+- **User accounts with invite-code signup** — email + password login stored in Neon Postgres via Prisma. Registration requires a secret invite code. Sessions are HttpOnly cookies backed by hashed tokens in the database.
+- **Per-user chat history** — conversations are saved to Postgres per user and synced across devices; IndexedDB remains an offline cache.
+- **Private by default** — the TokenHarbor key lives only on the server, passwords are bcrypt-hashed, and users can only access their own conversations.
+- **Zero additional monthly cost** — Vercel Hobby (free) + Neon free tier + TokenHarbor Free allowance and Agent Pass. No paid databases, storage, monitoring or dependencies.
 
 ## Features
 
+- Email/password login, invite-code registration, logout, account section in settings
+- Per-user conversation history synced to Postgres (pull/merge/push, deletions propagated)
 - Streaming AI responses (SSE), stop generation, regenerate, edit messages
-- Multiple conversations with local history (IndexedDB)
+- Multiple conversations
 - Model switching between Free and Agent Pass models with readable names
 - Markdown, GFM, LaTeX (KaTeX), Mermaid diagrams, syntax-highlighted code blocks, code copy
 - Custom system prompts, prompt templates, built-in masks
@@ -106,17 +110,46 @@ The single source of truth is [`app/config/phchat.ts`](./app/config/phchat.ts). 
 
 1. Edit `PCHAT_FREE_MODELS` / `PCHAT_AGENT_PASS_MODELS` in `app/config/phchat.ts` (id, label, tier, vision, reasoning, context).
 2. Optionally regenerate `CUSTOM_MODELS`, `VISION_MODELS`, `DEFAULT_MODEL` in Vercel env (the server falls back to the built-in catalog if these env vars are omitted).
-3. Commit, push to `main`, and let Vercel redeploy.
+3. Commit, push, and redeploy.
+
+## Authentication & database
+
+Accounts, sessions and chat history live in **Neon Postgres**, accessed through **Prisma** (`prisma/schema.prisma`).
+
+| Table | Purpose |
+| --- | --- |
+| `User` | `id`, unique lowercase `email`, optional `name`, `passwordHash` (bcrypt, cost 12), `role` (`USER` / `ADMIN`), timestamps. The first account created on a fresh database becomes `ADMIN`. |
+| `AuthSession` | `tokenHash` (SHA-256 of the random session token; the raw token is only in the HttpOnly cookie), `userId`, `expiresAt`, `lastSeenAt`. Max 10 active sessions per user. |
+| `ChatSession` | `userId`, `clientId` (NextChat session id), `topic`, `payload` (JSONB with the full conversation, messages, mask, stats), timestamps. Unique per `(userId, clientId)`. |
+
+### Auth flow
+
+- `POST /api/auth/register` — `{email, password, name?, inviteCode}`. Requires `INVITE_CODE`; validates password length (10+), creates user + session, sets `phchat_session` cookie (HttpOnly, Secure on HTTPS, SameSite=Lax, 30 days).
+- `POST /api/auth/login` — `{email, password}`. Generic 401 on failure, rate-limited per IP and per account.
+- `POST /api/auth/logout` — deletes the DB session and clears the cookie.
+- `GET /api/auth/me` — returns the logged-in user or 401.
+- All chat API routes authenticate with the session cookie via `app/api/auth.ts`. Client-supplied API keys are ignored/rejected; the TokenHarbor key is injected server-side.
+
+### Chat history sync
+
+- On login the client pulls `GET /api/chat/sessions`, merges with local IndexedDB history (newest `lastUpdate` wins, empty placeholders ignored), pushes local-only conversations via `POST /api/chat/sessions/sync`, and starts a debounced sync subscription (`app/lib/chat-sync.ts`).
+- Changes are saved with `PUT /api/chat/sessions/[clientId]`; deletions with `DELETE`. Every query is scoped to the logged-in `userId`.
+- Payloads are validated/whitelisted and capped at 2 MB per session; max 300 sessions per user.
+- Logout stops sync and clears local conversations so the next user on the same browser cannot read them.
+- Images uploaded through the service-worker cache are browser-local URLs and may not render on another device; text, code and other message content sync.
 
 ## Environment variables
 
-Copy `.env.template` to `.env.local` for local development. Set the same variables in **Vercel → Project → Settings → Environment Variables** (Production).
+Copy `.env.template` to `.env.local` for local development. Set the same variables in **Vercel → Project → Settings → Environment Variables** (Production and Preview).
 
 | Variable | Example / placeholder | Purpose |
 | --- | --- | --- |
 | `OPENAI_API_KEY` | `thk_live_...` | TokenHarbor Universal Key. **Server-only secret.** |
 | `BASE_URL` | `https://tokenharbor.ai` | TokenHarbor base URL (no `/v1` suffix). |
-| `CODE` | strong random password | Access password for the app/API. Comma-separate for multiple codes. |
+| `DATABASE_URL` | Neon pooled URL | Postgres connection used at runtime (use the `-pooler` host). **Secret.** |
+| `DIRECT_URL` | Neon direct URL | Direct connection used by `prisma migrate deploy`. **Secret.** |
+| `INVITE_CODE` | strong random string(s) | Required for signup; comma-separated for multiple codes. Empty disables registration. **Secret.** |
+| `SESSION_TTL_DAYS` | `30` | Optional session lifetime (default 30, max 365). |
 | `HIDE_USER_API_KEY` | `1` | Reject client-supplied API keys. |
 | `ENABLE_BALANCE_QUERY` | `0` | Disable balance/usage queries. |
 | `DISABLE_FAST_LINK` | `1` | Ignore settings embedded in URLs. |
@@ -126,35 +159,42 @@ Copy `.env.template` to `.env.local` for local development. Set the same variabl
 | `ENABLE_MCP` | *(empty)* | MCP stays disabled. |
 | `WHITE_WEBDAV_ENDPOINTS` | *(empty)* | WebDAV sync stays disabled unless explicitly configured. |
 
-`app/config/server.ts` treats `1`/`true` as enabled for the boolean flags, so `ENABLE_BALANCE_QUERY=0` really disables balance queries.
-
-> Never commit `.env.local` or real credentials. `.env.local` is git-ignored.
+> The legacy shared `CODE` access password is no longer used. You can remove `CODE` from Vercel after deploying this branch.
 
 ## Security model
 
-- **Password gate** — the UI redirects to `/#/auth` until the access password is entered; the password is verified server-side via `POST /api/auth/verify` (rate-limited to 10 attempts/min per IP). The client stores the password locally only to send it as `Authorization: Bearer nk-<code>` with API calls.
-- **Server-side secrets** — `OPENAI_API_KEY` is injected by `app/api/auth.ts` into the upstream request and is never returned by `/api/config`, included in client bundles, or logged. Access codes and API keys are never logged.
+- **User authentication** — the UI redirects to `/#/auth` until a session exists; login and registration are server-side, rate-limited, and protected by same-origin checks. Passwords are bcrypt-hashed (cost 12) and never returned or logged. Session tokens are random 256-bit values stored only as SHA-256 hashes in Postgres, delivered in an HttpOnly cookie.
+- **Invite-only signup** — registration requires `INVITE_CODE` (timing-safe comparison). Without it, registration returns 403.
+- **CSRF protection** — cookie-authenticated mutating routes check `Origin`/`Sec-Fetch-Site` via `checkSameOrigin`.
+- **Authorization** — chat history routes always filter by the authenticated user id; users cannot read, overwrite or delete another user's conversations.
+- **Server-side secrets** — `OPENAI_API_KEY` and `DATABASE_URL` are server-only, never returned by `/api/config`, included in client bundles, or logged.
 - **API hardening**
   - Only `POST /api/openai/v1/chat/completions` and `GET /api/openai/v1/models` are allowed.
   - Model allowlist enforced in `app/api/common.ts` and `app/api/openai.ts` using `app/config/phchat.ts`; unknown models return `403` with no upstream call.
   - Upstream URL comes only from server env `BASE_URL` (must be HTTPS); client `x-base-url` and other overrides are ignored.
   - Generic proxy (`app/api/proxy.ts`), all non-OpenAI providers, Tencent, artifacts, Upstash and WebDAV endpoints require auth and/or are disabled.
   - Wildcard CORS headers and external Next.js rewrites (`/api/proxy/*`, `/sharegpt`, `/google-fonts`) removed.
-  - Best-effort per-IP rate limiting (60 chat requests/min) and 8 MB body cap.
-  - `fail-closed`: if `CODE` or `OPENAI_API_KEY` is missing, API requests are rejected.
+  - Best-effort rate limiting per IP and per user (chat: 60/min; login/register throttled; history writes: 120/min).
+  - `fail-closed`: missing session, `OPENAI_API_KEY`, or database errors reject API requests.
 - **Privacy**
   - No Google Analytics, Tag Manager, Vercel Analytics/Speed Insights, GitHub update checks, Google Fonts requests, plugin CDN fetches, emoji CDN or sharegpt uploads.
-  - Conversations, settings and access code stay in the browser (IndexedDB). Nothing is stored on the server.
+  - Conversations are stored in your Neon Postgres database per user; nothing is shared with third parties other than the TokenHarbor model API.
   - `robots.txt` disallows crawling; page metadata sets `noindex`.
   - Security headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
 
 ## Local development
 
-Requirements: Node.js 18.17+ (Node 22 LTS recommended on Vercel), Yarn 1.x.
+Requirements: Node.js 18.17+ (Node 22+ recommended), Yarn 1.x, a Postgres database (Neon free tier works).
 
 ```bash
-cp .env.template .env.local   # fill in OPENAI_API_KEY and CODE
-./run.sh                      # installs deps if needed, builds and starts on :3000
+npx yarn@1.22.19 install --frozen-lockfile
+cp .env.template .env.local   # fill in OPENAI_API_KEY, DATABASE_URL, DIRECT_URL, INVITE_CODE
+
+# Create tables once (export env vars or load .env.local first):
+set -a && source .env.local && set +a
+npx prisma migrate deploy
+
+./run.sh                      # generates Prisma client, builds and starts on :3000
 ```
 
 Other modes:
@@ -165,44 +205,55 @@ Other modes:
 PORT=4000 ./run.sh            # custom port
 ```
 
-Open `http://localhost:3000`, enter the password from `CODE`, and start chatting.
+Open `http://localhost:3000`, sign up with the `INVITE_CODE` (the first account becomes `ADMIN`), and start chatting.
+
+Useful commands:
+
+```bash
+npx prisma studio             # inspect the database
+npx prisma migrate status     # check migrations
+node scripts/create-user.mjs --email user@example.com --admin   # create/update a user
+```
 
 ## Deployment (Vercel Hobby)
 
-1. Vercel project **phchat** is connected to `https://github.com/parvezhossainme/phChat`, production branch `main`.
-2. Framework preset: **Next.js**. Install command `yarn install`, build command `yarn build`, output handled by Next.js.
-3. Add the environment variables above to **Production** (and Preview if desired).
-4. Push to `main` → automatic production deployment. HTTPS is enabled by Vercel.
-5. Production URL: `https://phchat-pink.vercel.app` (`phchat.vercel.app` is already taken by another Vercel account, so Vercel assigned the `phchat-pink` subdomain).
+1. Vercel project **phchat** is connected to `https://github.com/parvezhossainme/phChat`; production branch `main`. The `auth-phme` branch creates preview deployments without affecting production.
+2. Framework preset: **Next.js**. Install command `yarn install`, build command `yarn build` (runs `prisma generate` automatically).
+3. Add the environment variables above to **Production** and **Preview** (including `DATABASE_URL`, `DIRECT_URL`, `INVITE_CODE`).
+4. Apply migrations to the Neon database once (locally or in CI):
+   `set -a && source .env.local && set +a && npx prisma migrate deploy`
+5. Push to `main` (or merge the approved branch) → automatic production deployment. HTTPS is enabled by Vercel.
+6. Production URL: `https://phchat-pink.vercel.app` (`phchat.vercel.app` is already taken by another Vercel account, so Vercel assigned the `phchat-pink` subdomain).
 
-No paid add-ons, databases, storage or monitoring are used.
+No paid add-ons, storage or monitoring are used. Neon free tier is sufficient for personal use.
 
 ## Maintenance
 
 ### Rotate the TokenHarbor API key
 
 1. In TokenHarbor Dashboard → API keys, create a **new** key (optionally set a per-key monthly spend cap).
-2. Update `OPENAI_API_KEY` in Vercel → Settings → Environment Variables (Production).
-3. Trigger a redeploy (Deployments → ⋯ → Redeploy, or push an empty commit).
+2. Update `OPENAI_API_KEY` in Vercel → Settings → Environment Variables (Production + Preview).
+3. Trigger a redeploy (Deployments → ⋯ → Redeploy, or push a commit).
 4. Verify chat works, then **revoke the old key** in TokenHarbor.
 5. Update your local `.env.local` if you develop locally.
 
-### Change the access password
+### Invite codes and user accounts
 
-1. Generate a new strong password (24+ characters, mixed case + digits).
-2. Update `CODE` in Vercel env and redeploy. The old password stops working immediately.
-3. On each device, open `/#/auth`, enter the new password (or clear the site's browser storage).
-4. For multiple passwords, use a comma-separated list: `CODE=pass1,pass2`.
+- **Rotate the invite code:** update `INVITE_CODE` in Vercel env and redeploy. Existing users are unaffected; old codes stop working for new signups immediately. Use comma-separated values to allow multiple codes: `INVITE_CODE=code1,code2`. Set it empty to close registration.
+- **Create a user without signup:** `node scripts/create-user.mjs --email user@example.com --password 'strong-password' --name "Name" [--admin]` (loads `.env.local`; run locally against Neon).
+- **Reset a password / revoke sessions:** `node scripts/create-user.mjs --email user@example.com --reset-password` (prints a new random password once and deletes that user's sessions).
+- **Promote to admin:** add `--admin`.
+- **Force logout everywhere:** delete rows from `AuthSession` for that user in Prisma Studio or via the reset script.
 
 ### Deploy and roll back
 
 - **Deploy:** push to `main` (or run `vercel --prod` from a logged-in CLI).
 - **Roll back:** Vercel → Project → Deployments → select a previous healthy deployment → **Promote to Production**. Or revert the commit on `main` and push.
-- **Local verification before push:** `npx yarn@1.22.19 build`, then run the security checks (unauthenticated API → 401, disallowed model → 403).
+- **Database migrations:** migrations are additive in `prisma/migrations/`; run `prisma migrate deploy` before deploying code that needs new columns/tables. Back up data from Neon before destructive changes (Neon dashboard → Branches / point-in-time restore).
 
 ### Sync with upstream NextChat
 
-Automatic upstream updates are intentionally **not** enabled, because they could overwrite phChat's security hardening and branding.
+Automatic upstream updates are intentionally **not** enabled, because they could overwrite phChat's security hardening, auth and branding.
 
 To pull upstream changes manually:
 
@@ -214,8 +265,10 @@ git checkout -b sync-upstream
 git merge upstream/main                       # resolve conflicts carefully
 # re-verify: app/api/auth.ts, app/api/common.ts, app/api/openai.ts,
 # app/api/[provider]/[...path]/route.ts, app/config/phchat.ts,
-# app/config/server.ts, next.config.mjs, app/components/auth.tsx,
-# app/components/home.tsx, app/layout.tsx, public/plugins.json
+# app/config/server.ts, app/lib/auth.ts, app/lib/chat-sync.ts,
+# app/store/access.ts, app/components/auth.tsx, app/components/home.tsx,
+# app/components/settings.tsx, app/layout.tsx, public/plugins.json,
+# prisma/schema.prisma, next.config.mjs
 npx yarn@1.22.19 build
 ```
 
@@ -232,20 +285,23 @@ Then open a PR, test, and merge. Keep `LICENSE` and upstream attribution intact.
 | Item | Cost |
 | --- | --- |
 | Vercel Hobby hosting | $0 |
+| Neon Postgres (free tier) | $0 |
 | NextChat / phChat software | $0 (MIT) |
 | TokenHarbor Free API | $0 (rolling 7-day allowance, `:free` models) |
 | TokenHarbor Agent Pass | Existing subscription ($10 included usage / month, released $2.50 per 7-day window) |
-| Databases / storage / monitoring | $0 — none used |
+| Paid databases / storage / monitoring | $0 |
 
 **Remaining billing risks to be aware of (configure in TokenHarbor dashboard):**
 
 - Agent Pass usage is metered against the included allowance. If the account has **“Keep working after my pass allowance runs out”** enabled and has wallet balance, calls continue from the balance at the discounted rate. Keep that toggle off and keep the wallet at $0 to guarantee no extra spend.
 - Set a low **monthly spending cap** on the API key (Dashboard → API keys → key limits) so a leaked key or unexpected usage cannot exceed it.
+- Every logged-in user shares the owner's TokenHarbor allowance, so only share invite codes with people you trust. Remove a user's sessions (`--reset-password` or DB delete) if access should be revoked.
 - phChat's allowlist only permits Free (`:free`) models and Agent Pass models, so Office/Frontier-only or wallet-billed models cannot be called through phChat.
 
 ## Known limitations
 
-- Single shared password (no per-user accounts); the UI shell is public, but all data and API access require the password. Conversation data lives only in each browser's local storage.
+- Accounts are invite-only and have no email verification or password-reset email flow; the owner manages accounts and passwords via `scripts/create-user.mjs`.
+- Conversation payloads over 2 MB (e.g., conversations with many embedded base64 images) are not synced to Postgres; images uploaded via the service-worker cache stay local to the browser.
 - The in-memory rate limiter is best-effort per Vercel function instance; Vercel's platform DDoS protection is the primary layer.
 - Free-model allowance is a rolling 7-day window; when exhausted, `:free` models return HTTP 429 until reset (handled gracefully by the UI). Agent Pass models are unaffected.
 - Long responses are bounded by Vercel Hobby's 300 s function duration (`maxDuration = 300`).

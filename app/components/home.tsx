@@ -31,6 +31,7 @@ import { type ClientApi, getClientApi } from "../client/api";
 import { useAccessStore } from "../store";
 import clsx from "clsx";
 import { initializeMcpSystem, isMcpEnabled } from "../mcp/actions";
+import { pullChats } from "../lib/chat-sync";
 
 export function Loading(props: { noLogo?: boolean }) {
   return (
@@ -152,18 +153,25 @@ function Screen() {
   const isHome = location.pathname === Path.Home;
   const isAuth = location.pathname === Path.Auth;
 
-  // phChat: require the access password before showing the chat UI.
+  // phChat: require a logged-in user session before showing the chat UI.
   useEffect(() => {
-    if (
-      !isArtifact &&
-      !isAuth &&
-      accessStore._hasHydrated &&
-      accessStore.needCode &&
-      !accessStore.isAuthorized()
-    ) {
-      navigate(Path.Auth, { replace: true });
+    if (isArtifact || !accessStore._hasHydrated || !accessStore.authChecked) {
+      return;
     }
-  }, [accessStore, isArtifact, isAuth, navigate]);
+    if (!isAuth && !accessStore.user) {
+      navigate(Path.Auth, { replace: true });
+    } else if (accessStore.user) {
+      void pullChats();
+    }
+  }, [
+    accessStore,
+    accessStore._hasHydrated,
+    accessStore.authChecked,
+    accessStore.user,
+    isArtifact,
+    isAuth,
+    navigate,
+  ]);
   const isSd = location.pathname === Path.Sd;
   const isSdNew = location.pathname === Path.SdNew;
 
@@ -180,6 +188,8 @@ function Screen() {
   }
   const renderContent = () => {
     if (isAuth) return <AuthPage />;
+    // Avoid flashing the chat UI before the session check completes.
+    if (!accessStore.authChecked || !accessStore.user) return <Loading />;
     if (isSd) return <Sd />;
     if (isSdNew) return <Sd />;
     return (
@@ -245,7 +255,7 @@ export function Home() {
         const enabled = await isMcpEnabled();
         if (enabled) {
           console.log("[MCP] initializing...");
-          await initializeMcpSystem(useAccessStore.getState().accessCode);
+          await initializeMcpSystem("");
           console.log("[MCP] initialized");
         }
       } catch (err) {

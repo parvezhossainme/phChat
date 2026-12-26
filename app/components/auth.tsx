@@ -9,44 +9,44 @@ import BotIcon from "../icons/nextchat-bot.svg";
 import { getClientConfig } from "../config/client";
 import { PasswordInput } from "./ui-lib";
 import LeftIcon from "@/app/icons/left.svg";
+import { pullChats } from "../lib/chat-sync";
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  maxWidth: 340,
+  padding: "10px 12px",
+  borderRadius: 8,
+  border: "var(--border-in-light)",
+  background: "var(--white)",
+  color: "var(--black)",
+  fontSize: 14,
+  outline: "none",
+  boxSizing: "border-box",
+};
 
 export function AuthPage() {
   const navigate = useNavigate();
   const accessStore = useAccessStore();
-  const [verifying, setVerifying] = useState(false);
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const goChat = async () => {
-    const code = accessStore.accessCode?.trim() ?? "";
-    if (!code) {
-      setError(Locale.Auth.WrongCode);
-      return;
+  useEffect(() => {
+    accessStore.fetch();
+    accessStore.checkAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (accessStore.authChecked && accessStore.user) {
+      navigate(Path.Chat, { replace: true });
     }
-    setVerifying(true);
-    setError("");
-    try {
-      const res = await fetch("/api/auth/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      if (res.ok) {
-        navigate(Path.Chat);
-        return;
-      }
-      if (res.status === 401) {
-        setError(Locale.Auth.WrongCode);
-      } else if (res.status === 429) {
-        setError(Locale.Auth.VerifyFailed);
-      } else {
-        setError(Locale.Auth.VerifyFailed);
-      }
-    } catch {
-      setError(Locale.Auth.VerifyFailed);
-    } finally {
-      setVerifying(false);
-    }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessStore.authChecked, accessStore.user]);
 
   useEffect(() => {
     if (getClientConfig()?.isApp) {
@@ -54,6 +54,80 @@ export function AuthPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (loading) return;
+    setError("");
+
+    if (!email.trim() || !password) {
+      setError(Locale.Auth.InvalidCredentials);
+      return;
+    }
+    if (mode === "register" && !inviteCode.trim()) {
+      setError(Locale.Auth.SignUpFailed);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const endpoint =
+        mode === "login" ? "/api/auth/login" : "/api/auth/register";
+      const payload =
+        mode === "login"
+          ? { email: email.trim(), password }
+          : {
+              email: email.trim(),
+              password,
+              name: name.trim() || undefined,
+              inviteCode: inviteCode.trim(),
+            };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      let data: { user?: any; msg?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (res.ok && data?.user) {
+        accessStore.setUser(data.user);
+        await pullChats(true);
+        navigate(Path.Chat);
+        return;
+      }
+
+      if (res.status === 401) {
+        setError(Locale.Auth.InvalidCredentials);
+      } else if (res.status === 429) {
+        setError(data?.msg || Locale.Auth.LoginFailed);
+      } else {
+        setError(
+          data?.msg ||
+            (mode === "login"
+              ? Locale.Auth.LoginFailed
+              : Locale.Auth.SignUpFailed),
+        );
+      }
+    } catch {
+      setError(
+        mode === "login" ? Locale.Auth.LoginFailed : Locale.Auth.SignUpFailed,
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchMode = () => {
+    setError("");
+    setMode(mode === "login" ? "register" : "login");
+  };
 
   return (
     <div className={styles["auth-page"]}>
@@ -70,71 +144,129 @@ export function AuthPage() {
 
       <div className={styles["auth-title"]}>phChat</div>
       <div className={styles["auth-title"]} style={{ fontSize: "18px" }}>
-        {Locale.Auth.Title}
+        {mode === "login" ? Locale.Auth.LoginTitle : Locale.Auth.SignUpTitle}
       </div>
-      <div className={styles["auth-tips"]}>{Locale.Auth.Tips}</div>
+      <div className={styles["auth-tips"]}>
+        {mode === "login" ? Locale.Auth.LoginTips : Locale.Auth.SignUpTips}
+      </div>
 
-      <PasswordInput
-        style={{ marginTop: "3vh", marginBottom: "1vh" }}
-        aria={Locale.Settings.ShowPassword}
-        aria-label={Locale.Auth.Input}
-        value={accessStore.accessCode}
-        type="password"
-        placeholder={Locale.Auth.Input}
-        onChange={(e) => {
-          setError("");
-          accessStore.update(
-            (access) => (access.accessCode = e.currentTarget.value),
-          );
+      <form
+        onSubmit={submit}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 10,
+          marginTop: "2.5vh",
+          width: "100%",
+          maxWidth: 340,
         }}
-      />
-
-      {error ? (
-        <div className={styles["auth-tips"]} style={{ color: "#e5484d" }}>
-          {error}
-        </div>
-      ) : null}
-
-      {!accessStore.hideUserApiKey ? (
-        <>
-          <div className={styles["auth-tips"]}>{Locale.Auth.SubTips}</div>
-          <PasswordInput
-            style={{ marginTop: "2vh", marginBottom: "2vh" }}
-            aria={Locale.Settings.ShowPassword}
-            aria-label={Locale.Settings.Access.OpenAI.ApiKey.Placeholder}
-            value={accessStore.openaiApiKey}
+      >
+        {mode === "register" && (
+          <input
+            style={inputStyle}
             type="text"
-            placeholder={Locale.Settings.Access.OpenAI.ApiKey.Placeholder}
-            onChange={(e) => {
-              accessStore.update(
-                (access) => (access.openaiApiKey = e.currentTarget.value),
-              );
-            }}
+            autoComplete="name"
+            placeholder={Locale.Auth.NamePlaceholder}
+            aria-label={Locale.Auth.Name}
+            value={name}
+            onChange={(e) => setName(e.currentTarget.value)}
           />
-          <PasswordInput
-            style={{ marginTop: "1vh", marginBottom: "3vh" }}
-            aria={Locale.Settings.ShowPassword}
-            aria-label={Locale.Settings.Access.Google.ApiKey.Placeholder}
-            value={accessStore.googleApiKey}
-            type="text"
-            placeholder={Locale.Settings.Access.Google.ApiKey.Placeholder}
-            onChange={(e) => {
-              accessStore.update(
-                (access) => (access.googleApiKey = e.currentTarget.value),
-              );
-            }}
-          />
-        </>
-      ) : null}
-
-      <div className={styles["auth-actions"]}>
-        <IconButton
-          text={verifying ? Locale.Auth.Verifying : Locale.Auth.Confirm}
-          type="primary"
-          disabled={verifying}
-          onClick={goChat}
+        )}
+        <input
+          style={inputStyle}
+          type="email"
+          autoComplete="email"
+          placeholder={Locale.Auth.EmailPlaceholder}
+          aria-label={Locale.Auth.Email}
+          value={email}
+          onChange={(e) => {
+            setError("");
+            setEmail(e.currentTarget.value);
+          }}
+          required
         />
-      </div>
+        <PasswordInput
+          style={{ width: "100%", maxWidth: 340, boxSizing: "border-box" }}
+          aria={Locale.Settings.ShowPassword}
+          aria-label={Locale.Auth.Password}
+          placeholder={Locale.Auth.PasswordPlaceholder}
+          autoComplete={
+            mode === "login" ? "current-password" : "new-password"
+          }
+          value={password}
+          onChange={(e) => {
+            setError("");
+            setPassword(e.currentTarget.value);
+          }}
+          required
+        />
+        {mode === "register" && (
+          <input
+            style={inputStyle}
+            type="text"
+            autoComplete="off"
+            placeholder={Locale.Auth.InviteCodePlaceholder}
+            aria-label={Locale.Auth.InviteCode}
+            value={inviteCode}
+            onChange={(e) => {
+              setError("");
+              setInviteCode(e.currentTarget.value);
+            }}
+            required
+          />
+        )}
+
+        {error ? (
+          <div
+            className={styles["auth-tips"]}
+            style={{ color: "#e5484d", textAlign: "center" }}
+          >
+            {error}
+          </div>
+        ) : null}
+
+        <IconButton
+          text={
+            loading
+              ? mode === "login"
+                ? Locale.Auth.LoggingIn
+                : Locale.Auth.SigningUp
+              : mode === "login"
+              ? Locale.Auth.LoginButton
+              : Locale.Auth.SignUpButton
+          }
+          type="primary"
+          disabled={loading}
+        />
+      </form>
+
+      {accessStore.authChecked ? (
+        accessStore.signupEnabled ? (
+          <button
+            type="button"
+            className="clickable"
+            onClick={switchMode}
+            style={{
+              marginTop: "2vh",
+              background: "none",
+              border: "none",
+              color: "var(--primary)",
+              cursor: "pointer",
+              fontSize: 13,
+            }}
+          >
+            {mode === "login"
+              ? Locale.Auth.SwitchToSignUp
+              : Locale.Auth.SwitchToLogin}
+          </button>
+        ) : (
+          <div className={styles["auth-tips"]} style={{ marginTop: "2vh" }}>
+            {Locale.Auth.SignupDisabledNote}
+          </div>
+        )
+      ) : null}
+
       <div className={styles["auth-tips"]} style={{ marginTop: "3vh" }}>
         phChat — Personal AI Assistant
       </div>

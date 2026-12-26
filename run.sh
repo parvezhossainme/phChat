@@ -14,12 +14,13 @@ MODE="${1:-start}"
 
 if [ ! -f .env.local ]; then
   echo "phChat: .env.local not found." >&2
-  echo "Copy .env.template to .env.local and set OPENAI_API_KEY and CODE." >&2
+  echo "Copy .env.template to .env.local and set OPENAI_API_KEY and DATABASE_URL." >&2
   exit 1
 fi
 
-if ! grep -qE '^OPENAI_API_KEY=.+' .env.local || ! grep -qE '^CODE=.+' .env.local; then
-  echo "phChat: OPENAI_API_KEY and CODE must be set in .env.local." >&2
+if ! grep -qE '^OPENAI_API_KEY=.+' .env.local || ! grep -qE '^DATABASE_URL=.+' .env.local; then
+  echo "phChat: OPENAI_API_KEY and DATABASE_URL must be set in .env.local." >&2
+  echo "Run 'npx prisma migrate deploy' (with DATABASE_URL/DIRECT_URL exported) once to create tables." >&2
   exit 1
 fi
 

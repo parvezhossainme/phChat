@@ -136,7 +136,6 @@ const Markdown = dynamic(async () => (await import("./markdown")).Markdown, {
 
 const MCPAction = () => {
   const navigate = useNavigate();
-  const accessCode = useAccessStore((state) => state.accessCode);
   const [count, setCount] = useState<number>(0);
   const [mcpEnabled, setMcpEnabled] = useState(false);
 
@@ -145,12 +144,12 @@ const MCPAction = () => {
       const enabled = await isMcpEnabled();
       setMcpEnabled(enabled);
       if (enabled) {
-        const count = await getAvailableClientsCount(accessCode);
+        const count = await getAvailableClientsCount("");
         setCount(count);
       }
     };
     checkMcpStatus();
-  }, [accessCode]);
+  }, []);
 
   if (!mcpEnabled) return null;
 
@@ -1447,15 +1446,6 @@ function _Chat() {
     fill: setUserInput,
     submit: (text) => {
       doSubmit(text);
-    },
-    code: (text) => {
-      if (accessStore.disableFastLink) return;
-      console.log("[Command] got code from url: ", text);
-      showConfirm(Locale.URLCommand.Code + `code = ${text}`).then((res) => {
-        if (res) {
-          accessStore.update((access) => (access.accessCode = text));
-        }
-      });
     },
     settings: (text) => {
       if (accessStore.disableFastLink) return;

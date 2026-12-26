@@ -19,7 +19,6 @@ import {
   SILICONFLOW_BASE_URL,
   AI302_BASE_URL,
 } from "../constant";
-import { getHeaders } from "../client/api";
 import { getClientConfig } from "../config/client";
 import { createPersistStore } from "../utils/store";
 import { ensure } from "../utils/clone";
@@ -27,6 +26,7 @@ import { DEFAULT_CONFIG } from "./config";
 import { getModelProvider } from "../utils/model";
 
 let fetchState = 0; // 0 not fetch, 1 fetching, 2 done
+let authCheckPromise: Promise<void> | null = null;
 
 const isApp = getClientConfig()?.buildMode === "export";
 
@@ -62,8 +62,20 @@ const DEFAULT_SILICONFLOW_URL = isApp
 
 const DEFAULT_AI302_URL = isApp ? AI302_BASE_URL : ApiPath["302.AI"];
 
+export type AuthUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: "USER" | "ADMIN";
+};
+
 const DEFAULT_ACCESS_STATE = {
-  accessCode: "",
+  // Auth state (session cookie is HttpOnly; user is re-checked on every load)
+  user: null as AuthUser | null,
+  authChecked: false,
+  authRequired: true,
+  signupEnabled: false,
+
   useCustomConfig: false,
 
   provider: ServiceProvider.OpenAI,
@@ -140,7 +152,6 @@ const DEFAULT_ACCESS_STATE = {
   ai302ApiKey: "",
 
   // server config
-  needCode: true,
   hideUserApiKey: false,
   hideBalanceQuery: false,
   disableGPT4: false,
@@ -160,7 +171,28 @@ export const useAccessStore = createPersistStore(
     enabledAccessControl() {
       this.fetch();
 
-      return get().needCode;
+      return get().authRequired;
+    },
+    setUser(user: AuthUser | null) {
+      set(() => ({ user, authChecked: true }));
+    },
+    async checkAuth() {
+      if (authCheckPromise) return authCheckPromise;
+      authCheckPromise = fetch("/api/auth/me", {
+        method: "GET",
+        cache: "no-store",
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { user?: AuthUser } | null) => {
+          set(() => ({ user: data?.user ?? null, authChecked: true }));
+        })
+        .catch(() => {
+          set(() => ({ user: null, authChecked: true }));
+        })
+        .finally(() => {
+          authCheckPromise = null;
+        });
+      return authCheckPromise;
     },
     getVisionModels() {
       this.fetch();
@@ -229,35 +261,16 @@ export const useAccessStore = createPersistStore(
     isAuthorized() {
       this.fetch();
 
-      // has token or has code or disabled access control
-      return (
-        this.isValidOpenAI() ||
-        this.isValidAzure() ||
-        this.isValidGoogle() ||
-        this.isValidAnthropic() ||
-        this.isValidBaidu() ||
-        this.isValidByteDance() ||
-        this.isValidAlibaba() ||
-        this.isValidTencent() ||
-        this.isValidMoonshot() ||
-        this.isValidIflytek() ||
-        this.isValidDeepSeek() ||
-        this.isValidXAI() ||
-        this.isValidChatGLM() ||
-        this.isValidSiliconFlow() ||
-        !this.enabledAccessControl() ||
-        (this.enabledAccessControl() && ensure(get(), ["accessCode"]))
-      );
+      // phChat: API access requires a logged-in user session.
+      return !!get().user;
     },
     fetch() {
       if (fetchState > 0 || getClientConfig()?.buildMode === "export") return;
       fetchState = 1;
       fetch("/api/config", {
-        method: "post",
+        method: "POST",
         body: null,
-        headers: {
-          ...getHeaders(),
-        },
+        cache: "no-store",
       })
         .then((res) => res.json())
         .then((res) => {
@@ -271,7 +284,6 @@ export const useAccessStore = createPersistStore(
           return res;
         })
         .then((res: DangerConfig) => {
-          console.log("[Config] got config from server", res);
           set(() => ({ ...res }));
         })
         .catch(() => {
@@ -279,25 +291,35 @@ export const useAccessStore = createPersistStore(
         })
         .finally(() => {
           fetchState = 2;
+          // Always verify the session after loading config.
+          this.checkAuth();
         });
     },
   }),
   {
     name: StoreKey.Access,
-    version: 2,
+    version: 3,
+    // Never persist auth session/user state; it is re-fetched from the server.
+    partialize: (state: any) => ({
+      ...state,
+      user: null,
+      authChecked: false,
+    }),
     migrate(persistedState, version) {
+      const state = persistedState as any;
       if (version < 2) {
-        const state = persistedState as {
-          token: string;
-          openaiApiKey: string;
-          azureApiVersion: string;
-          googleApiKey: string;
-        };
         state.openaiApiKey = state.token;
         state.azureApiVersion = "2023-08-01-preview";
       }
+      if (version < 3) {
+        // Remove the legacy shared access code from browser storage.
+        delete state.accessCode;
+        delete state.needCode;
+        state.user = null;
+        state.authChecked = false;
+      }
 
-      return persistedState as any;
+      return state;
     },
   },
 );

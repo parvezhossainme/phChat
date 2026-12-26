@@ -8,7 +8,7 @@ import { ModelProvider } from "@/app/constant";
  * phChat does not configure those credentials, so this endpoint is disabled.
  */
 async function handle(req: NextRequest) {
-  const authResult = auth(req, ModelProvider.GPT);
+  const authResult = await auth(req, ModelProvider.GPT);
   if (authResult.error) {
     return NextResponse.json(authResult, { status: 401 });
   }
@@ -34,4 +34,4 @@ async function handle(req: NextRequest) {
 export const POST = handle;
 export const GET = handle;
 
-export const runtime = "edge";
+export const runtime = "nodejs";
