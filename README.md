@@ -190,9 +190,8 @@ Requirements: Node.js 18.17+ (Node 22+ recommended), Yarn 1.x, a Postgres databa
 npx yarn@1.22.19 install --frozen-lockfile
 cp .env.template .env.local   # fill in OPENAI_API_KEY, DATABASE_URL, DIRECT_URL, INVITE_CODE
 
-# Create tables once (export env vars or load .env.local first):
-set -a && source .env.local && set +a
-npx prisma migrate deploy
+# Create tables once (this wrapper safely loads .env.local):
+node scripts/prisma.mjs migrate deploy
 
 ./run.sh                      # generates Prisma client, builds and starts on :3000
 ```
@@ -210,18 +209,20 @@ Open `http://localhost:3000`, sign up with the `INVITE_CODE` (the first account 
 Useful commands:
 
 ```bash
-npx prisma studio             # inspect the database
-npx prisma migrate status     # check migrations
+node scripts/prisma.mjs migrate status   # check migrations
+node scripts/prisma.mjs studio           # inspect the database
 node scripts/create-user.mjs --email user@example.com --admin   # create/update a user
 ```
+
+> Use `prisma migrate deploy` (not `migrate dev`) against Neon — the initial migration is already in `prisma/migrations/` and `migrate dev` requires a shadow database. Do not `source .env.local` in the shell: values contain unquoted `(`, `&` and spaces. Use `scripts/prisma.mjs` (or `npx yarn@1.22.19 db:migrate`) instead.
 
 ## Deployment (Vercel Hobby)
 
 1. Vercel project **phchat** is connected to `https://github.com/parvezhossainme/phChat`; production branch `main`. The `auth-phme` branch creates preview deployments without affecting production.
 2. Framework preset: **Next.js**. Install command `yarn install`, build command `yarn build` (runs `prisma generate` automatically).
 3. Add the environment variables above to **Production** and **Preview** (including `DATABASE_URL`, `DIRECT_URL`, `INVITE_CODE`).
-4. Apply migrations to the Neon database once (locally or in CI):
-   `set -a && source .env.local && set +a && npx prisma migrate deploy`
+4. Apply migrations to the Neon database once:
+   `node scripts/prisma.mjs migrate deploy` (locally with `.env.local`) or `npx prisma migrate deploy` in CI where `DATABASE_URL`/`DIRECT_URL` are already exported.
 5. Push to `main` (or merge the approved branch) → automatic production deployment. HTTPS is enabled by Vercel.
 6. Production URL: `https://phchat-pink.vercel.app` (`phchat.vercel.app` is already taken by another Vercel account, so Vercel assigned the `phchat-pink` subdomain).
 

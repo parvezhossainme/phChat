@@ -21,10 +21,11 @@
     "test:ci": "node --no-warnings --experimental-vm-modules $(yarn bin jest) --ci",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio",
-    "user:manage": "node scripts/create-user.mjs"
+    "db:migrate": "node scripts/prisma.mjs migrate deploy",
+    "db:push": "node scripts/prisma.mjs db push",
+    "db:studio": "node scripts/prisma.mjs studio",
+    "user:manage": "node scripts/create-user.mjs",
+    "db:status": "node scripts/prisma.mjs migrate status"
   },
   "dependencies": {
     "@fortaine/fetch-event-source": "^3.0.6",
