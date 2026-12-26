@@ -11,6 +11,9 @@ declare module "*.scss" {
 declare module "*.svg";
 
 declare interface Window {
+  _SW_ENABLED?: boolean;
+  webkitAudioContext?: typeof AudioContext;
+  clipboardData?: DataTransfer;
   __TAURI__?: {
     writeText(text: string): Promise<void>;
     invoke(command: string, payload?: Record<string, unknown>): Promise<any>;

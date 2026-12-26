@@ -1,10 +1,16 @@
-export const OWNER = "ChatGPTNextWeb";
-export const REPO = "ChatGPT-Next-Web";
+// phChat is a fork of NextChat (https://github.com/ChatGPTNextWeb/NextChat).
+// Upstream attribution and the original MIT license are preserved.
+export const UPSTREAM_OWNER = "ChatGPTNextWeb";
+export const UPSTREAM_REPO = "NextChat";
+export const UPSTREAM_REPO_URL = `https://github.com/${UPSTREAM_OWNER}/${UPSTREAM_REPO}`;
+export const OWNER = "parvezhossainme";
+export const REPO = "phChat";
 export const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
-export const PLUGINS_REPO_URL = `https://github.com/${OWNER}/NextChat-Awesome-Plugins`;
+export const PLUGINS_REPO_URL = `${UPSTREAM_REPO_URL}-Awesome-Plugins`;
 export const ISSUE_URL = `https://github.com/${OWNER}/${REPO}/issues`;
-export const UPDATE_URL = `${REPO_URL}#keep-updated`;
+export const UPDATE_URL = `${REPO_URL}#maintenance`;
 export const RELEASE_URL = `${REPO_URL}/releases`;
+// Upstream update checks are intentionally disabled in phChat (see app/store/update.ts).
 export const FETCH_COMMIT_URL = `https://api.github.com/repos/${OWNER}/${REPO}/commits?per_page=1`;
 export const FETCH_TAG_URL = `https://api.github.com/repos/${OWNER}/${REPO}/tags?per_page=1`;
 export const RUNTIME_CONFIG_DOM = "danger-runtime-config";

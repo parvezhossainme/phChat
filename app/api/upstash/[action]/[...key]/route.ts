@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "../../../auth";
+import { ModelProvider } from "@/app/constant";
 
 async function handle(
   req: NextRequest,
@@ -10,9 +12,21 @@ async function handle(
   if (req.method === "OPTIONS") {
     return NextResponse.json({ body: "OK" }, { status: 200 });
   }
+
+  const authResult = auth(req, ModelProvider.GPT);
+  if (authResult.error) {
+    return NextResponse.json(authResult, { status: 401 });
+  }
+
   const [...key] = params.key;
   // only allow to request to *.upstash.io
-  if (!endpoint || !new URL(endpoint).hostname.endsWith(".upstash.io")) {
+  let endpointHostname = "";
+  try {
+    endpointHostname = endpoint ? new URL(endpoint).hostname : "";
+  } catch {
+    endpointHostname = "";
+  }
+  if (!endpoint || !endpointHostname.endsWith(".upstash.io")) {
     return NextResponse.json(
       {
         error: true,

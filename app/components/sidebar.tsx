@@ -250,8 +250,8 @@ export function SideBar(props: { className?: string }) {
       {...props}
     >
       <SideBarHeader
-        title="NextChat"
-        subTitle="Build your own AI assistant."
+        title="phChat"
+        subTitle="Personal AI Assistant"
         logo={<NextChatIcon />}
         shouldNarrow={shouldNarrow}
       >

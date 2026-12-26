@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { STORAGE_KEY, internalAllowedWebDavEndpoints } from "../../../constant";
+import { STORAGE_KEY, ModelProvider } from "../../../constant";
 import { getServerSideConfig } from "@/app/config/server";
+import { auth } from "../../auth";
 
 const config = getServerSideConfig();
 
-const mergedAllowedWebDavEndpoints = [
-  ...internalAllowedWebDavEndpoints,
-  ...config.allowedWebDavEndpoints,
-].filter((domain) => Boolean(domain.trim()));
+// phChat only allows WebDAV endpoints explicitly listed in
+// WHITE_WEBDAV_ENDPOINTS (empty by default, which disables WebDAV sync).
+const mergedAllowedWebDavEndpoints = config.allowedWebDavEndpoints.filter(
+  (domain) => Boolean(domain.trim()),
+);
 
 const normalizeUrl = (url: string) => {
   try {
@@ -24,6 +26,12 @@ async function handle(
   if (req.method === "OPTIONS") {
     return NextResponse.json({ body: "OK" }, { status: 200 });
   }
+
+  const authResult = auth(req, ModelProvider.GPT);
+  if (authResult.error) {
+    return NextResponse.json(authResult, { status: 401 });
+  }
+
   const folder = STORAGE_KEY;
   const fileName = `${folder}/backup.json`;
 

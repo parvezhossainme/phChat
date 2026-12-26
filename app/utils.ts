@@ -282,9 +282,13 @@ export function getMessageImages(message: RequestMessage): string[] {
 
 export function isVisionModel(model: string) {
   const visionModels = useAccessStore.getState().visionModels;
-  const envVisionModels = visionModels?.split(",").map((m) => m.trim());
-  if (envVisionModels?.includes(model)) {
-    return true;
+  const envVisionModels = visionModels
+    ?.split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  // phChat: an explicitly configured VISION_MODELS list is authoritative.
+  if (envVisionModels && envVisionModels.length > 0) {
+    return envVisionModels.includes(model);
   }
   return (
     !EXCLUDE_VISION_MODEL_REGEXES.some((regex) => regex.test(model)) &&

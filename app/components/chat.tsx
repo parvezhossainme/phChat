@@ -685,7 +685,8 @@ export function ChatActions(props: {
             defaultSelectedValue={`${currentModel}@${currentProviderName}`}
             items={models.map((m) => ({
               title: `${m.displayName}${
-                m?.provider?.providerName
+                m?.provider?.providerName &&
+                m?.provider?.providerName !== "OpenAI"
                   ? " (" + m?.provider?.providerName + ")"
                   : ""
               }`,
@@ -1516,7 +1517,9 @@ function _Chat() {
       if (!isVisionModel(currentModel)) {
         return;
       }
-      const items = (event.clipboardData || window.clipboardData).items;
+      const items = (event.clipboardData || (window as any).clipboardData)
+        ?.items;
+      if (!items) return;
       for (const item of items) {
         if (item.kind === "file" && item.type.startsWith("image/")) {
           event.preventDefault();

@@ -1,483 +1,252 @@
 <div align="center">
 
-<a href='https://nextchat.club'>
-  <img src="https://github.com/user-attachments/assets/83bdcc07-ae5e-4954-a53a-ac151ba6ccf3" width="1000" alt="icon"/>
-</a>
+<img src="./public/android-chrome-192x192.png" width="96" alt="phChat logo" />
 
-<h1 align="center">NextChat</h1>
+# phChat
 
-English / [简体中文](./README_CN.md)
+**Your personal multi-model AI assistant.**
 
-<a href="https://trendshift.io/repositories/5973" target="_blank"><img src="https://trendshift.io/api/badge/repositories/5973" alt="ChatGPTNextWeb%2FChatGPT-Next-Web | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+A private, password-protected chat interface for [TokenHarbor](https://tokenharbor.ai) models, built on a fork of [NextChat](https://github.com/ChatGPTNextWeb/NextChat).
 
-✨ Light and Fast AI Assistant,with Claude, DeepSeek, GPT4 & Gemini Pro support.
-
-[![Saas][Saas-image]][saas-url]
-[![Web][Web-image]][web-url]
-[![Windows][Windows-image]][download-url]
-[![MacOS][MacOS-image]][download-url]
-[![Linux][Linux-image]][download-url]
-
-[NextChatAI](https://nextchat.club?utm_source=readme) / [iOS APP](https://apps.apple.com/us/app/nextchat-ai/id6743085599) / [Web App Demo](https://app.nextchat.club) / [Desktop App](https://github.com/Yidadaa/ChatGPT-Next-Web/releases) / [Enterprise Edition](#enterprise-edition)
-
-[saas-url]: https://nextchat.club?utm_source=readme
-[saas-image]: https://img.shields.io/badge/NextChat-Saas-green?logo=microsoftedge
-[web-url]: https://app.nextchat.club/
-[download-url]: https://github.com/Yidadaa/ChatGPT-Next-Web/releases
-[Web-image]: https://img.shields.io/badge/Web-PWA-orange?logo=microsoftedge
-[Windows-image]: https://img.shields.io/badge/-Windows-blue?logo=windows
-[MacOS-image]: https://img.shields.io/badge/-MacOS-black?logo=apple
-[Linux-image]: https://img.shields.io/badge/-Linux-333?logo=ubuntu
-
-[<img src="https://zeabur.com/button.svg" alt="Deploy on Zeabur" height="30">](https://zeabur.com/templates/ZBUEFA) [<img src="https://vercel.com/button" alt="Deploy on Vercel" height="30">](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FChatGPTNextWeb%2FChatGPT-Next-Web&env=OPENAI_API_KEY&env=CODE&project-name=nextchat&repository-name=NextChat) [<img src="https://gitpod.io/button/open-in-gitpod.svg" alt="Open in Gitpod" height="30">](https://gitpod.io/#https://github.com/ChatGPTNextWeb/NextChat) [<img src="https://oss.opendeploy.dev/static/deploy-with-your-agent.svg" alt="Deploy with your agent" height="30">](https://opendeploy.dev/github/ChatGPTNextWeb/NextChat)
-
-[<img src="https://github.com/user-attachments/assets/903482d4-3e87-4134-9af1-f2588fa90659" height="50" width="" >](https://monica.im/?utm=nxcrp)
+[Live app](https://phchat.vercel.app) · [Repository](https://github.com/parvezhossainme/phChat) · [Upstream NextChat](https://github.com/ChatGPTNextWeb/NextChat)
 
 </div>
 
-## ❤️ Sponsor AI API
+---
 
-<a href='https://302.ai/'>
-  <img src="https://github.com/user-attachments/assets/a03edf82-2031-4f23-bdb8-bfc0bfd168a4" width="100%" alt="icon"/>
-</a>
+## Overview
 
-[302.AI](https://302.ai/) is a pay-as-you-go AI application platform that offers the most comprehensive AI APIs and online applications available.
+phChat is a personal deployment of NextChat configured for one user:
 
-## 🥳 Cheer for NextChat iOS Version Online!
-
-> [👉 Click Here to Install Now](https://apps.apple.com/us/app/nextchat-ai/id6743085599)
-
-> [❤️ Source Code Coming Soon](https://github.com/ChatGPTNextWeb/NextChat-iOS)
-
-![Github iOS Image](https://github.com/user-attachments/assets/e0aa334f-4c13-4dc9-8310-e3b09fa4b9f3)
-
-## 🫣 NextChat Support MCP !
-
-> Before build, please set env ENABLE_MCP=true
-
-<img src="./docs/images/mcp-market.png" alt="NextChat MCP Market" />
-
-## Enterprise Edition
-
-Meeting Your Company's Privatization and Customization Deployment Requirements:
-
-- **Brand Customization**: Tailored VI/UI to seamlessly align with your corporate brand image.
-- **Resource Integration**: Unified configuration and management of dozens of AI resources by company administrators, ready for use by team members.
-- **Permission Control**: Clearly defined member permissions, resource permissions, and knowledge base permissions, all controlled via a corporate-grade Admin Panel.
-- **Knowledge Integration**: Combining your internal knowledge base with AI capabilities, making it more relevant to your company's specific business needs compared to general AI.
-- **Security Auditing**: Automatically intercept sensitive inquiries and trace all historical conversation records, ensuring AI adherence to corporate information security standards.
-- **Private Deployment**: Enterprise-level private deployment supporting various mainstream private cloud solutions, ensuring data security and privacy protection.
-- **Continuous Updates**: Ongoing updates and upgrades in cutting-edge capabilities like multimodal AI, ensuring consistent innovation and advancement.
-
-For enterprise inquiries, please contact: **business@nextchat.club**
-
-## Screenshots
-
-![Settings](./docs/images/settings.png)
-
-![More](./docs/images/more.png)
+- **One API provider** — every model goes through TokenHarbor's OpenAI-compatible endpoint. No OpenAI, Anthropic, Google or DeepSeek subscriptions are required.
+- **Free models by default** — new conversations start on the best verified free model (`deepseek-v4.1-flash:free`).
+- **Agent Pass models** — all 24 models covered by the TokenHarbor Agent Pass are available and clearly labelled.
+- **Server-enforced allowlist** — only verified Free / Agent Pass models can be called. Office/Frontier-only and wallet-billed models are hidden and rejected server-side; phChat never falls back to a billable model.
+- **Private by default** — a strong access password protects the API, the TokenHarbor key lives only on the server, and conversation history stays in the browser.
+- **Zero additional monthly cost** — Vercel Hobby (free) + TokenHarbor Free allowance and Agent Pass. No paid databases, storage, monitoring or dependencies.
 
 ## Features
 
-- **Deploy for free with one-click** on Vercel in under 1 minute
-- Compact client (~5MB) on Linux/Windows/MacOS, [download it now](https://github.com/Yidadaa/ChatGPT-Next-Web/releases)
-- Fully compatible with self-deployed LLMs, recommended for use with [RWKV-Runner](https://github.com/josStorer/RWKV-Runner) or [LocalAI](https://github.com/go-skynet/LocalAI)
-- Privacy first, all data is stored locally in the browser
-- Markdown support: LaTex, mermaid, code highlight, etc.
-- Responsive design, dark mode and PWA
-- Fast first screen loading speed (~100kb), support streaming response
-- New in v2: create, share and debug your chat tools with prompt templates (mask)
-- Awesome prompts powered by [awesome-chatgpt-prompts-zh](https://github.com/PlexPt/awesome-chatgpt-prompts-zh) and [awesome-chatgpt-prompts](https://github.com/f/awesome-chatgpt-prompts)
-- Automatically compresses chat history to support long conversations while also saving your tokens
-- I18n: English, 简体中文, 繁体中文, 日本語, Français, Español, Italiano, Türkçe, Deutsch, Tiếng Việt, Русский, Čeština, 한국어, Indonesia
-
-<div align="center">
-   
-![主界面](./docs/images/cover.png)
-
-</div>
-
-## Roadmap
-
-- [x] System Prompt: pin a user defined prompt as system prompt [#138](https://github.com/Yidadaa/ChatGPT-Next-Web/issues/138)
-- [x] User Prompt: user can edit and save custom prompts to prompt list
-- [x] Prompt Template: create a new chat with pre-defined in-context prompts [#993](https://github.com/Yidadaa/ChatGPT-Next-Web/issues/993)
-- [x] Share as image, share to ShareGPT [#1741](https://github.com/Yidadaa/ChatGPT-Next-Web/pull/1741)
-- [x] Desktop App with tauri
-- [x] Self-host Model: Fully compatible with [RWKV-Runner](https://github.com/josStorer/RWKV-Runner), as well as server deployment of [LocalAI](https://github.com/go-skynet/LocalAI): llama/gpt4all/rwkv/vicuna/koala/gpt4all-j/cerebras/falcon/dolly etc.
-- [x] Artifacts: Easily preview, copy and share generated content/webpages through a separate window [#5092](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/pull/5092)
-- [x] Plugins: support network search, calculator, any other apis etc. [#165](https://github.com/Yidadaa/ChatGPT-Next-Web/issues/165) [#5353](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/issues/5353)
-  - [x] network search, calculator, any other apis etc. [#165](https://github.com/Yidadaa/ChatGPT-Next-Web/issues/165) [#5353](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/issues/5353)
-- [x] Supports Realtime Chat [#5672](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/issues/5672)
-- [ ] local knowledge base
-
-## What's New
-
-- 🚀 v2.15.8 Now supports Realtime Chat [#5672](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/issues/5672)
-- 🚀 v2.15.4 The Application supports using Tauri fetch LLM API, MORE SECURITY! [#5379](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/issues/5379)
-- 🚀 v2.15.0 Now supports Plugins! Read this: [NextChat-Awesome-Plugins](https://github.com/ChatGPTNextWeb/NextChat-Awesome-Plugins)
-- 🚀 v2.14.0 Now supports Artifacts & SD
-- 🚀 v2.10.1 support Google Gemini Pro model.
-- 🚀 v2.9.11 you can use azure endpoint now.
-- 🚀 v2.8 now we have a client that runs across all platforms!
-- 🚀 v2.7 let's share conversations as image, or share to ShareGPT!
-- 🚀 v2.0 is released, now you can create prompt templates, turn your ideas into reality! Read this: [ChatGPT Prompt Engineering Tips: Zero, One and Few Shot Prompting](https://www.allabtai.com/prompt-engineering-tips-zero-one-and-few-shot-prompting/).
-
-## Get Started
-
-1. Get [OpenAI API Key](https://platform.openai.com/account/api-keys);
-2. Click
-   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYidadaa%2FChatGPT-Next-Web&env=OPENAI_API_KEY&env=CODE&project-name=chatgpt-next-web&repository-name=ChatGPT-Next-Web), remember that `CODE` is your page password;
-3. Enjoy :)
-
-## FAQ
-
-[English > FAQ](./docs/faq-en.md)
-
-## Keep Updated
-
-If you have deployed your own project with just one click following the steps above, you may encounter the issue of "Updates Available" constantly showing up. This is because Vercel will create a new project for you by default instead of forking this project, resulting in the inability to detect updates correctly.
-
-We recommend that you follow the steps below to re-deploy:
-
-- Delete the original repository;
-- Use the fork button in the upper right corner of the page to fork this project;
-- Choose and deploy in Vercel again, [please see the detailed tutorial](./docs/vercel-cn.md).
-
-### Enable Automatic Updates
-
-> If you encounter a failure of Upstream Sync execution, please [manually update code](./README.md#manually-updating-code).
-
-After forking the project, due to the limitations imposed by GitHub, you need to manually enable Workflows and Upstream Sync Action on the Actions page of the forked project. Once enabled, automatic updates will be scheduled every hour:
-
-![Automatic Updates](./docs/images/enable-actions.jpg)
-
-![Enable Automatic Updates](./docs/images/enable-actions-sync.jpg)
-
-### Manually Updating Code
-
-If you want to update instantly, you can check out the [GitHub documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork) to learn how to synchronize a forked project with upstream code.
-
-You can star or watch this project or follow author to get release notifications in time.
-
-## Access Password
-
-This project provides limited access control. Please add an environment variable named `CODE` on the vercel environment variables page. The value should be passwords separated by comma like this:
-
-```
-code1,code2,code3
-```
-
-After adding or modifying this environment variable, please redeploy the project for the changes to take effect.
-
-## Environment Variables
-
-### `CODE` (optional)
-
-Access password, separated by comma.
-
-### `OPENAI_API_KEY` (required)
-
-Your openai api key, join multiple api keys with comma.
-
-### `BASE_URL` (optional)
-
-> Default: `https://api.openai.com`
-
-> Examples: `http://your-openai-proxy.com`
-
-Override openai api request base url.
-
-### `OPENAI_ORG_ID` (optional)
-
-Specify OpenAI organization ID.
-
-### `AZURE_URL` (optional)
-
-> Example: https://{azure-resource-url}/openai
-
-Azure deploy url.
-
-### `AZURE_API_KEY` (optional)
-
-Azure Api Key.
-
-### `AZURE_API_VERSION` (optional)
-
-Azure Api Version, find it at [Azure Documentation](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference#chat-completions).
-
-### `GOOGLE_API_KEY` (optional)
-
-Google Gemini Pro Api Key.
-
-### `GOOGLE_URL` (optional)
-
-Google Gemini Pro Api Url.
-
-### `ANTHROPIC_API_KEY` (optional)
-
-anthropic claude Api Key.
-
-### `ANTHROPIC_API_VERSION` (optional)
-
-anthropic claude Api version.
-
-### `ANTHROPIC_URL` (optional)
-
-anthropic claude Api Url.
-
-### `BAIDU_API_KEY` (optional)
-
-Baidu Api Key.
-
-### `BAIDU_SECRET_KEY` (optional)
-
-Baidu Secret Key.
-
-### `BAIDU_URL` (optional)
-
-Baidu Api Url.
-
-### `BYTEDANCE_API_KEY` (optional)
-
-ByteDance Api Key.
-
-### `BYTEDANCE_URL` (optional)
-
-ByteDance Api Url.
-
-### `ALIBABA_API_KEY` (optional)
-
-Alibaba Cloud Api Key.
-
-### `ALIBABA_URL` (optional)
-
-Alibaba Cloud Api Url.
-
-### `IFLYTEK_URL` (Optional)
-
-iflytek Api Url.
-
-### `IFLYTEK_API_KEY` (Optional)
-
-iflytek Api Key.
-
-### `IFLYTEK_API_SECRET` (Optional)
-
-iflytek Api Secret.
-
-### `CHATGLM_API_KEY` (optional)
-
-ChatGLM Api Key.
-
-### `CHATGLM_URL` (optional)
-
-ChatGLM Api Url.
-
-### `DEEPSEEK_API_KEY` (optional)
-
-DeepSeek Api Key.
-
-### `DEEPSEEK_URL` (optional)
-
-DeepSeek Api Url.
-
-### `HIDE_USER_API_KEY` (optional)
-
-> Default: Empty
-
-If you do not want users to input their own API key, set this value to 1.
-
-### `DISABLE_GPT4` (optional)
-
-> Default: Empty
-
-If you do not want users to use GPT-4, set this value to 1.
-
-### `ENABLE_BALANCE_QUERY` (optional)
-
-> Default: Empty
-
-If you do want users to query balance, set this value to 1.
-
-### `DISABLE_FAST_LINK` (optional)
-
-> Default: Empty
-
-If you want to disable parse settings from url, set this to 1.
-
-### `CUSTOM_MODELS` (optional)
-
-> Default: Empty
-> Example: `+llama,+claude-2,-gpt-3.5-turbo,gpt-4-1106-preview=gpt-4-turbo` means add `llama, claude-2` to model list, and remove `gpt-3.5-turbo` from list, and display `gpt-4-1106-preview` as `gpt-4-turbo`.
-
-To control custom models, use `+` to add a custom model, use `-` to hide a model, use `name=displayName` to customize model name, separated by comma.
-
-User `-all` to disable all default models, `+all` to enable all default models.
-
-For Azure: use `modelName@Azure=deploymentName` to customize model name and deployment name.
-
-> Example: `+gpt-3.5-turbo@Azure=gpt35` will show option `gpt35(Azure)` in model list.
-> If you only can use Azure model, `-all,+gpt-3.5-turbo@Azure=gpt35` will `gpt35(Azure)` the only option in model list.
-
-For ByteDance: use `modelName@bytedance=deploymentName` to customize model name and deployment name.
-
-> Example: `+Doubao-lite-4k@bytedance=ep-xxxxx-xxx` will show option `Doubao-lite-4k(ByteDance)` in model list.
-
-### `DEFAULT_MODEL` （optional）
-
-Change default model
-
-### `VISION_MODELS` (optional)
-
-> Default: Empty
-> Example: `gpt-4-vision,claude-3-opus,my-custom-model` means add vision capabilities to these models in addition to the default pattern matches (which detect models containing keywords like "vision", "claude-3", "gemini-1.5", etc).
-
-Add additional models to have vision capabilities, beyond the default pattern matching. Multiple models should be separated by commas.
-
-### `WHITE_WEBDAV_ENDPOINTS` (optional)
-
-You can use this option if you want to increase the number of webdav service addresses you are allowed to access, as required by the format：
-
-- Each address must be a complete endpoint
-  > `https://xxxx/yyy`
-- Multiple addresses are connected by ', '
-
-### `DEFAULT_INPUT_TEMPLATE` (optional)
-
-Customize the default template used to initialize the User Input Preprocessing configuration item in Settings.
-
-### `STABILITY_API_KEY` (optional)
-
-Stability API key.
-
-### `STABILITY_URL` (optional)
-
-Customize Stability API url.
-
-### `ENABLE_MCP` (optional)
-
-Enable MCP（Model Context Protocol）Feature. For security, MCP also requires
-`CODE` to be configured; all MCP server actions verify that access code.
-
-### `SILICONFLOW_API_KEY` (optional)
-
-SiliconFlow API Key.
-
-### `SILICONFLOW_URL` (optional)
-
-SiliconFlow API URL.
-
-### `AI302_API_KEY` (optional)
-
-302.AI API Key.
-
-### `AI302_URL` (optional)
-
-302.AI API URL.
-
-## Requirements
-
-NodeJS >= 18, Docker >= 20
-
-## Development
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/Yidadaa/ChatGPT-Next-Web)
-
-Before starting development, you must create a new `.env.local` file at project root, and place your api key into it:
-
-```
-OPENAI_API_KEY=<your api key here>
-
-# if you are not able to access openai service, use this BASE_URL
-BASE_URL=https://chatgpt1.nextweb.fun/api/proxy
+- Streaming AI responses (SSE), stop generation, regenerate, edit messages
+- Multiple conversations with local history (IndexedDB)
+- Model switching between Free and Agent Pass models with readable names
+- Markdown, GFM, LaTeX (KaTeX), Mermaid diagrams, syntax-highlighted code blocks, code copy
+- Custom system prompts, prompt templates, built-in masks
+- Chat export (Markdown / PNG / JSON) and import
+- Artifacts and code previews (local)
+- Reasoning output display (when the model returns reasoning)
+- Image attachments for vision-capable models
+- PWA installation (manifest + icons + service worker)
+- Light / dark / auto themes, responsive desktop and mobile layouts
+- English and Bengali UI translations (plus upstream locales)
+
+## TokenHarbor integration
+
+Verified against the live TokenHarbor documentation and API on **2026-12-26**:
+
+| Item | Verified value |
+| --- | --- |
+| Base URL | `https://tokenharbor.ai` (NextChat appends `/v1/chat/completions`) |
+| OpenAI-compatible endpoint | `POST https://tokenharbor.ai/v1/chat/completions` |
+| Auth | `Authorization: Bearer thk_live_...` (Universal Key) |
+| Streaming | Supported (`stream: true`, SSE `data:` chunks, terminated by `data: [DONE]`) |
+| Reasoning | Supported per model; efforts advertised via `/v1/models` `reasoning` field; reasoning deltas are displayed by the UI |
+| Vision | Supported per model (see `VISION_MODELS` / `vision` flag in the catalog) |
+| Tool calling | Supported per model (`tool_call: true`, `tools`, `tool_choice`) |
+| Free allowance | Rolling 7-day window, `:free` model ids, never billed, rate-limited with HTTP 429 when exhausted |
+| Agent Pass | Included with the account; covers 24 models in the current catalog |
+| Same API key? | **Yes** — one Universal Key works for Free models and Agent Pass models (and the rest of the catalog) |
+| Rate limits | Free accounts: 60 req/min and 1,800 req/hour per account; paid/Pass accounts: no request-rate cap; free models still use the rolling 7-day allowance |
+
+### Models
+
+The single source of truth is [`app/config/phchat.ts`](./app/config/phchat.ts). It mirrors `GET https://tokenharbor.ai/v1/models` (fields `id`, `label`, `covered_by_plans`) and the public catalog (`inputModalities`).
+
+#### Free models (4)
+
+| Model ID | Display name | Vision | Reasoning | Context |
+| --- | --- | --- | --- | --- |
+| `deepseek-v4.1-flash:free` | DeepSeek V4.1 Flash (Free) — **default** | Yes | Yes | 1,048,576 |
+| `mimo-v2.5:free` | MiMo V2.5 (Free) | Yes | No | 1,048,576 |
+| `mimo-v2.6-flash:free` | MiMo V2.6 Flash (Free) | Yes | No | 1,048,576 |
+| `deepseek-v4-flash:free` | DeepSeek V4 Flash (Free) | No | — | 1,000,000 |
+
+#### Agent Pass models (24)
+
+| Model ID | Display name | Vision | Reasoning | Context |
+| --- | --- | --- | --- | --- |
+| `claude-haiku-5.5` | Claude Haiku 5.5 (Agent Pass) | Yes | Yes | 1,000,000 |
+| `gpt-6-luna` | GPT-6 Luna (Agent Pass) | Yes | Yes | 1,050,000 |
+| `gpt-6-luna-fast` | GPT-6 Luna Fast (Agent Pass) | Yes | Yes | 1,050,000 |
+| `gpt-5.6-luna` | GPT-5.6 Luna (Agent Pass) | Yes | — | 1,050,000 |
+| `gpt-5.6-luna-fast` | GPT-5.6 Luna Fast (Agent Pass) | Yes | — | 1,050,000 |
+| `glm-5.3-flash` | GLM 5.3 Flash (Agent Pass) | Yes | Yes | 1,000,000 |
+| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash (Agent Pass) | Yes | Yes | 1,048,576 |
+| `deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash 1017 (Agent Pass) | Yes | Yes | 1,048,576 |
+| `deepseek-v4.1-flash-1017-fast` | DeepSeek V4.1 Flash 1017 Fast (Agent Pass) | Yes | Yes | 1,048,576 |
+| `deepseek-v4.1-flash-1214` | DeepSeek V4.1 Flash 1214 (Agent Pass) | Yes | Yes | 1,048,576 |
+| `deepseek-v4.1-flash-1214-fast` | DeepSeek V4.1 Flash 1214 Fast (Agent Pass) | Yes | Yes | 1,048,576 |
+| `deepseek-v4-flash` | DeepSeek V4 Flash (Agent Pass) | No | — | 1,000,000 |
+| `deepseek-v3.2` | DeepSeek V3.2 (Agent Pass) | No | — | 128,000 |
+| `mimo-v2.5` | MiMo V2.5 (Agent Pass) | Yes | No | 1,048,576 |
+| `mimo-v2.5-pro` | MiMo V2.5 Pro (Agent Pass) | No | No | 1,048,576 |
+| `mimo-v2.6-flash` | MiMo V2.6 Flash (Agent Pass) | Yes | No | 1,048,576 |
+| `qwen3.6-flash` | Qwen3.6 Flash (Agent Pass) | Yes | — | 1,000,000 |
+| `qwen3.7-flash` | Qwen3.7 Flash (Agent Pass) | Yes | — | 1,000,000 |
+| `qwen3.8-flash` | Qwen3.8 Flash (Agent Pass) | Yes | — | 1,000,000 |
+| `qwen4-35b-a3b` | Qwen4 35B A3B (Agent Pass) | Yes | — | 1,048,576 |
+| `minimax-m3.1-flash` | Minimax M3.1 Flash (Agent Pass) | Yes | — | 1,000,000 |
+| `muse-ember` | Muse Ember (Agent Pass) | Yes | Yes | 1,048,576 |
+| `muse-ember-1.1` | Muse Ember 1.1 (Agent Pass) | Yes | — | 1,048,576 |
+| `subq-savant-1.5` | Subq Savant 1.5 (Agent Pass) | Yes | — | 4,194,304 |
+
+**Hidden / blocked:** every other TokenHarbor model (77 models covered only by Office Pass / Frontier Pass, or wallet-billed with no pass coverage). Requests for them return `403` from phChat without contacting TokenHarbor.
+
+#### Changing the model list
+
+1. Edit `PCHAT_FREE_MODELS` / `PCHAT_AGENT_PASS_MODELS` in `app/config/phchat.ts` (id, label, tier, vision, reasoning, context).
+2. Optionally regenerate `CUSTOM_MODELS`, `VISION_MODELS`, `DEFAULT_MODEL` in Vercel env (the server falls back to the built-in catalog if these env vars are omitted).
+3. Commit, push to `main`, and let Vercel redeploy.
+
+## Environment variables
+
+Copy `.env.template` to `.env.local` for local development. Set the same variables in **Vercel → Project → Settings → Environment Variables** (Production).
+
+| Variable | Example / placeholder | Purpose |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | `thk_live_...` | TokenHarbor Universal Key. **Server-only secret.** |
+| `BASE_URL` | `https://tokenharbor.ai` | TokenHarbor base URL (no `/v1` suffix). |
+| `CODE` | strong random password | Access password for the app/API. Comma-separate for multiple codes. |
+| `HIDE_USER_API_KEY` | `1` | Reject client-supplied API keys. |
+| `ENABLE_BALANCE_QUERY` | `0` | Disable balance/usage queries. |
+| `DISABLE_FAST_LINK` | `1` | Ignore settings embedded in URLs. |
+| `CUSTOM_MODELS` | `-all,+<id>@OpenAI=<name>,...` | Server-provided model list for the UI. |
+| `DEFAULT_MODEL` | `deepseek-v4.1-flash:free` | Default model for new conversations. |
+| `VISION_MODELS` | comma-separated ids | Authoritative list of image-capable models. |
+| `ENABLE_MCP` | *(empty)* | MCP stays disabled. |
+| `WHITE_WEBDAV_ENDPOINTS` | *(empty)* | WebDAV sync stays disabled unless explicitly configured. |
+
+`app/config/server.ts` treats `1`/`true` as enabled for the boolean flags, so `ENABLE_BALANCE_QUERY=0` really disables balance queries.
+
+> Never commit `.env.local` or real credentials. `.env.local` is git-ignored.
+
+## Security model
+
+- **Password gate** — the UI redirects to `/#/auth` until the access password is entered; the password is verified server-side via `POST /api/auth/verify` (rate-limited to 10 attempts/min per IP). The client stores the password locally only to send it as `Authorization: Bearer nk-<code>` with API calls.
+- **Server-side secrets** — `OPENAI_API_KEY` is injected by `app/api/auth.ts` into the upstream request and is never returned by `/api/config`, included in client bundles, or logged. Access codes and API keys are never logged.
+- **API hardening**
+  - Only `POST /api/openai/v1/chat/completions` and `GET /api/openai/v1/models` are allowed.
+  - Model allowlist enforced in `app/api/common.ts` and `app/api/openai.ts` using `app/config/phchat.ts`; unknown models return `403` with no upstream call.
+  - Upstream URL comes only from server env `BASE_URL` (must be HTTPS); client `x-base-url` and other overrides are ignored.
+  - Generic proxy (`app/api/proxy.ts`), all non-OpenAI providers, Tencent, artifacts, Upstash and WebDAV endpoints require auth and/or are disabled.
+  - Wildcard CORS headers and external Next.js rewrites (`/api/proxy/*`, `/sharegpt`, `/google-fonts`) removed.
+  - Best-effort per-IP rate limiting (60 chat requests/min) and 8 MB body cap.
+  - `fail-closed`: if `CODE` or `OPENAI_API_KEY` is missing, API requests are rejected.
+- **Privacy**
+  - No Google Analytics, Tag Manager, Vercel Analytics/Speed Insights, GitHub update checks, Google Fonts requests, plugin CDN fetches, emoji CDN or sharegpt uploads.
+  - Conversations, settings and access code stay in the browser (IndexedDB). Nothing is stored on the server.
+  - `robots.txt` disallows crawling; page metadata sets `noindex`.
+  - Security headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
+
+## Local development
+
+Requirements: Node.js 18.17+ (Node 22 LTS recommended on Vercel), Yarn 1.x.
+
+```bash
+npx yarn@1.22.19 install --frozen-lockfile
+cp .env.template .env.local   # fill in OPENAI_API_KEY and CODE
+npx yarn@1.22.19 build
+npx next start -p 3000
 ```
 
-### Local Development
+Open `http://localhost:3000`, enter the password from `CODE`, and start chatting.
 
-```shell
-# 1. install nodejs and yarn first
-# 2. config local env vars in `.env.local`
-# 3. run
-yarn install
-yarn dev
+## Deployment (Vercel Hobby)
+
+1. Vercel project **phchat** is connected to `https://github.com/parvezhossainme/phChat`, production branch `main`.
+2. Framework preset: **Next.js**. Install command `yarn install`, build command `yarn build`, output handled by Next.js.
+3. Add the environment variables above to **Production** (and Preview if desired).
+4. Push to `main` → automatic production deployment. HTTPS is enabled by Vercel.
+5. Preferred domain: `https://phchat.vercel.app`.
+
+No paid add-ons, databases, storage or monitoring are used.
+
+## Maintenance
+
+### Rotate the TokenHarbor API key
+
+1. In TokenHarbor Dashboard → API keys, create a **new** key (optionally set a per-key monthly spend cap).
+2. Update `OPENAI_API_KEY` in Vercel → Settings → Environment Variables (Production).
+3. Trigger a redeploy (Deployments → ⋯ → Redeploy, or push an empty commit).
+4. Verify chat works, then **revoke the old key** in TokenHarbor.
+5. Update your local `.env.local` if you develop locally.
+
+### Change the access password
+
+1. Generate a new strong password (24+ characters, mixed case + digits).
+2. Update `CODE` in Vercel env and redeploy. The old password stops working immediately.
+3. On each device, open `/#/auth`, enter the new password (or clear the site's browser storage).
+4. For multiple passwords, use a comma-separated list: `CODE=pass1,pass2`.
+
+### Deploy and roll back
+
+- **Deploy:** push to `main` (or run `vercel --prod` from a logged-in CLI).
+- **Roll back:** Vercel → Project → Deployments → select a previous healthy deployment → **Promote to Production**. Or revert the commit on `main` and push.
+- **Local verification before push:** `npx yarn@1.22.19 build`, then run the security checks (unauthenticated API → 401, disallowed model → 403).
+
+### Sync with upstream NextChat
+
+Automatic upstream updates are intentionally **not** enabled, because they could overwrite phChat's security hardening and branding.
+
+To pull upstream changes manually:
+
+```bash
+git remote add upstream https://github.com/ChatGPTNextWeb/NextChat.git   # once
+git fetch upstream
+git log --oneline main..upstream/main        # review
+git checkout -b sync-upstream
+git merge upstream/main                       # resolve conflicts carefully
+# re-verify: app/api/auth.ts, app/api/common.ts, app/api/openai.ts,
+# app/api/[provider]/[...path]/route.ts, app/config/phchat.ts,
+# app/config/server.ts, next.config.mjs, app/components/auth.tsx,
+# app/components/home.tsx, app/layout.tsx, public/plugins.json
+npx yarn@1.22.19 build
 ```
 
-## Deployment
+Then open a PR, test, and merge. Keep `LICENSE` and upstream attribution intact.
 
-### Docker (Recommended)
+### Update models after a TokenHarbor catalog change
 
-```shell
-docker pull yidadaa/chatgpt-next-web
+1. `curl -H "Authorization: Bearer $TOKENHARBOR_API_KEY" https://tokenharbor.ai/v1/models`
+2. Compare `covered_by_plans` and `:free` ids; update `app/config/phchat.ts` and the env values.
+3. Rebuild/deploy and confirm the model selector shows the new list.
 
-docker run -d -p 3000:3000 \
-   -e OPENAI_API_KEY=sk-xxxx \
-   -e CODE=your-password \
-   yidadaa/chatgpt-next-web
-```
+## Cost control
 
-You can start service behind a proxy:
+| Item | Cost |
+| --- | --- |
+| Vercel Hobby hosting | $0 |
+| NextChat / phChat software | $0 (MIT) |
+| TokenHarbor Free API | $0 (rolling 7-day allowance, `:free` models) |
+| TokenHarbor Agent Pass | Existing subscription ($10 included usage / month, released $2.50 per 7-day window) |
+| Databases / storage / monitoring | $0 — none used |
 
-```shell
-docker run -d -p 3000:3000 \
-   -e OPENAI_API_KEY=sk-xxxx \
-   -e CODE=your-password \
-   -e PROXY_URL=http://localhost:7890 \
-   yidadaa/chatgpt-next-web
-```
+**Remaining billing risks to be aware of (configure in TokenHarbor dashboard):**
 
-If your proxy needs password, use:
+- Agent Pass usage is metered against the included allowance. If the account has **“Keep working after my pass allowance runs out”** enabled and has wallet balance, calls continue from the balance at the discounted rate. Keep that toggle off and keep the wallet at $0 to guarantee no extra spend.
+- Set a low **monthly spending cap** on the API key (Dashboard → API keys → key limits) so a leaked key or unexpected usage cannot exceed it.
+- phChat's allowlist only permits Free (`:free`) models and Agent Pass models, so Office/Frontier-only or wallet-billed models cannot be called through phChat.
 
-```shell
--e PROXY_URL="http://127.0.0.1:7890 user pass"
-```
+## Known limitations
 
-If enable MCP, use：
+- Single shared password (no per-user accounts); the UI shell is public, but all data and API access require the password. Conversation data lives only in each browser's local storage.
+- The in-memory rate limiter is best-effort per Vercel function instance; Vercel's platform DDoS protection is the primary layer.
+- Free-model allowance is a rolling 7-day window; when exhausted, `:free` models return HTTP 429 until reset (handled gracefully by the UI). Agent Pass models are unaffected.
+- Long responses are bounded by Vercel Hobby's 300 s function duration (`maxDuration = 300`).
+- TokenHarbor's free routes have a different data policy from paid routes (free-route prompts may be retained/used for improvement; paid Pass routes are not used for training). Check TokenHarbor's privacy policy before sending sensitive data on free models.
+- Reasoning output appears only when the selected model returns reasoning content; reasoning-effort selection is not exposed in the UI.
+- Upstream NextChat features tied to other providers (Stable Diffusion, plugins marketplace, MCP, sharing) are disabled by design.
 
-```
-docker run -d -p 3000:3000 \
-   -e OPENAI_API_KEY=sk-xxxx \
-   -e CODE=your-password \
-   -e ENABLE_MCP=true \
-   yidadaa/chatgpt-next-web
-```
+## Attribution & License
 
-### Shell
-
-```shell
-bash <(curl -s https://raw.githubusercontent.com/Yidadaa/ChatGPT-Next-Web/main/scripts/setup.sh)
-```
-
-## Synchronizing Chat Records (UpStash)
-
-| [简体中文](./docs/synchronise-chat-logs-cn.md) | [English](./docs/synchronise-chat-logs-en.md) | [Italiano](./docs/synchronise-chat-logs-es.md) | [日本語](./docs/synchronise-chat-logs-ja.md) | [한국어](./docs/synchronise-chat-logs-ko.md)
-
-## Documentation
-
-> Please go to the [docs][./docs] directory for more documentation instructions.
-
-- [Deploy with cloudflare (Deprecated)](./docs/cloudflare-pages-en.md)
-- [Frequent Ask Questions](./docs/faq-en.md)
-- [How to add a new translation](./docs/translation.md)
-- [How to use Vercel (No English)](./docs/vercel-cn.md)
-- [User Manual (Only Chinese, WIP)](./docs/user-manual-cn.md)
-
-## Translation
-
-If you want to add a new translation, read this [document](./docs/translation.md).
-
-## Donation
-
-[Buy Me a Coffee](https://www.buymeacoffee.com/yidadaa)
-
-## Special Thanks
-
-### Contributors
-
-<a href="https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ChatGPTNextWeb/ChatGPT-Next-Web" />
-</a>
-
-## LICENSE
-
-[MIT](https://opensource.org/license/mit/)
+phChat is a fork of [NextChat](https://github.com/ChatGPTNextWeb/NextChat) (originally ChatGPT-Next-Web), licensed under the **MIT License**. The original [`LICENSE`](./LICENSE) file and copyright notice are preserved. phChat-specific changes are also released under the MIT License.

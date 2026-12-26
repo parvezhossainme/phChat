@@ -239,12 +239,7 @@ export function Artifacts() {
           shadow
           onClick={() => previewRef.current?.reload()}
         />
-        <div className={styles["artifacts-title"]}>NextChat Artifacts</div>
-        <ArtifactsShareButton
-          id={id}
-          getCode={() => code}
-          fileName={fileName}
-        />
+        <div className={styles["artifacts-title"]}>phChat Artifacts</div>
       </div>
       <div className={styles["artifacts-content"]}>
         {loading && <Loading />}

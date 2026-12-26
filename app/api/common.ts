@@ -1,185 +1,161 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSideConfig } from "../config/server";
-import { OPENAI_BASE_URL, ServiceProvider } from "../constant";
-import { cloudflareAIGatewayUrl } from "../utils/cloudflare";
-import { getModelProvider, isModelNotavailableInServer } from "../utils/model";
+import { isAllowedPhChatModel } from "../config/phchat";
+import { getClientIp, rateLimit } from "./rate-limit";
 
-const serverConfig = getServerSideConfig();
+const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB practical cap
+const CHAT_PATH = "v1/chat/completions";
 
+function jsonError(msg: string, status: number, extraHeaders?: HeadersInit) {
+  return NextResponse.json(
+    { error: true, msg },
+    { status, headers: extraHeaders },
+  );
+}
+
+/**
+ * Server-side OpenAI-compatible proxy for TokenHarbor.
+ *
+ * Security invariants:
+ *  - upstream base URL comes ONLY from the server environment (BASE_URL)
+ *  - only /v1/chat/completions is proxied
+ *  - the model must be in the verified phChat allowlist (Free or Agent Pass)
+ *  - the server-side API key is injected by auth() and never sent to the client
+ *  - no client-supplied upstream URL / header override is honoured
+ */
 export async function requestOpenai(req: NextRequest) {
-  const controller = new AbortController();
+  const serverConfig = getServerSideConfig();
 
-  const isAzure = req.nextUrl.pathname.includes("azure/deployments");
-
-  var authValue,
-    authHeaderName = "";
-  if (isAzure) {
-    authValue =
-      req.headers
-        .get("Authorization")
-        ?.trim()
-        .replaceAll("Bearer ", "")
-        .trim() ?? "";
-
-    authHeaderName = "api-key";
-  } else {
-    authValue = req.headers.get("Authorization") ?? "";
-    authHeaderName = "Authorization";
+  if (req.method !== "POST") {
+    return jsonError("method not allowed", 405);
   }
 
-  let path = `${req.nextUrl.pathname}`.replaceAll("/api/openai/", "");
-
-  let baseUrl =
-    (isAzure ? serverConfig.azureUrl : serverConfig.baseUrl) || OPENAI_BASE_URL;
-
-  if (!baseUrl.startsWith("http")) {
-    baseUrl = `https://${baseUrl}`;
+  const ip = getClientIp(req);
+  const limit = rateLimit(`chat:${ip}`, 60, 60 * 1000);
+  if (!limit.ok) {
+    return jsonError("too many requests, please slow down", 429, {
+      "Retry-After": String(limit.retryAfterSeconds),
+    });
   }
 
+  // Fixed upstream path. The catch-all route only forwards here for
+  // /api/openai/v1/chat/completions, but re-check to be safe.
+  const path = req.nextUrl.pathname.replace(/^\/api\/openai\//, "");
+  if (path !== CHAT_PATH) {
+    return jsonError("you are not allowed to request " + path, 403);
+  }
+
+  let rawBody = "";
+  try {
+    rawBody = await req.text();
+  } catch {
+    return jsonError("failed to read request body", 400);
+  }
+
+  if (rawBody.length > MAX_BODY_BYTES) {
+    return jsonError("request body too large", 413);
+  }
+
+  let jsonBody: {
+    model?: unknown;
+    messages?: unknown;
+    stream?: unknown;
+    [key: string]: unknown;
+  };
+  try {
+    jsonBody = JSON.parse(rawBody);
+  } catch {
+    return jsonError("invalid JSON body", 400);
+  }
+
+  if (!jsonBody || typeof jsonBody !== "object") {
+    return jsonError("invalid request body", 400);
+  }
+
+  // Server-side model allowlist enforcement. Never fall back to another model.
+  if (!isAllowedPhChatModel(jsonBody.model)) {
+    console.warn(
+      "[OpenAI] blocked model request:",
+      typeof jsonBody.model === "string" ? jsonBody.model : "<invalid>",
+    );
+    return jsonError(
+      `model ${String(jsonBody.model)} is not allowed on this server`,
+      403,
+    );
+  }
+
+  if (!Array.isArray(jsonBody.messages) || jsonBody.messages.length === 0) {
+    return jsonError("messages must be a non-empty array", 400);
+  }
+
+  // Upstream base URL is server-configured only. Do not fall back to
+  // api.openai.com; phChat only talks to the configured TokenHarbor gateway.
+  let baseUrl = (serverConfig.baseUrl ?? "").trim();
+  if (!baseUrl) {
+    return jsonError("upstream base URL is not configured", 500);
+  }
+  if (!baseUrl.startsWith("https://")) {
+    return jsonError("upstream base URL must use https", 500);
+  }
   if (baseUrl.endsWith("/")) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
-  console.log("[Proxy] ", path);
-  console.log("[Base Url]", baseUrl);
-
-  const timeoutId = setTimeout(
-    () => {
-      controller.abort();
-    },
-    10 * 60 * 1000,
-  );
-
-  if (isAzure) {
-    const azureApiVersion =
-      req?.nextUrl?.searchParams?.get("api-version") ||
-      serverConfig.azureApiVersion;
-    baseUrl = baseUrl.split("/deployments").shift() as string;
-    path = `${req.nextUrl.pathname.replaceAll(
-      "/api/azure/",
-      "",
-    )}?api-version=${azureApiVersion}`;
-
-    // Forward compatibility:
-    // if display_name(deployment_name) not set, and '{deploy-id}' in AZURE_URL
-    // then using default '{deploy-id}'
-    if (serverConfig.customModels && serverConfig.azureUrl) {
-      const modelName = path.split("/")[1];
-      let realDeployName = "";
-      serverConfig.customModels
-        .split(",")
-        .filter((v) => !!v && !v.startsWith("-") && v.includes(modelName))
-        .forEach((m) => {
-          const [fullName, displayName] = m.split("=");
-          const [_, providerName] = getModelProvider(fullName);
-          if (providerName === "azure" && !displayName) {
-            const [_, deployId] = (serverConfig?.azureUrl ?? "").split(
-              "deployments/",
-            );
-            if (deployId) {
-              realDeployName = deployId;
-            }
-          }
-        });
-      if (realDeployName) {
-        console.log("[Replace with DeployId", realDeployName);
-        path = path.replaceAll(modelName, realDeployName);
-      }
-    }
+  const authValue = req.headers.get("Authorization") ?? "";
+  if (!authValue) {
+    return jsonError("missing upstream credentials", 500);
   }
 
-  const fetchUrl = cloudflareAIGatewayUrl(`${baseUrl}/${path}`);
-  console.log("fetchUrl", fetchUrl);
+  const fetchUrl = `${baseUrl}/${CHAT_PATH}`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10 * 60 * 1000);
+
   const fetchOptions: RequestInit = {
     headers: {
       "Content-Type": "application/json",
+      Accept: jsonBody.stream ? "text/event-stream" : "application/json",
       "Cache-Control": "no-store",
-      [authHeaderName]: authValue,
-      ...(serverConfig.openaiOrgId && {
-        "OpenAI-Organization": serverConfig.openaiOrgId,
-      }),
+      Authorization: authValue,
     },
-    method: req.method,
-    body: req.body,
-    // to fix #2485: https://stackoverflow.com/questions/55920957/cloudflare-worker-typeerror-one-time-use-body
+    method: "POST",
+    body: rawBody,
     redirect: "manual",
-    // @ts-ignore
-    duplex: "half",
     signal: controller.signal,
   };
-
-  // #1815 try to refuse gpt4 request
-  if (serverConfig.customModels && req.body) {
-    try {
-      const clonedBody = await req.text();
-      fetchOptions.body = clonedBody;
-
-      const jsonBody = JSON.parse(clonedBody) as { model?: string };
-
-      // not undefined and is false
-      if (
-        isModelNotavailableInServer(
-          serverConfig.customModels,
-          jsonBody?.model as string,
-          [
-            ServiceProvider.OpenAI,
-            ServiceProvider.Azure,
-            jsonBody?.model as string, // support provider-unspecified model
-          ],
-        )
-      ) {
-        return NextResponse.json(
-          {
-            error: true,
-            message: `you are not allowed to use ${jsonBody?.model} model`,
-          },
-          {
-            status: 403,
-          },
-        );
-      }
-    } catch (e) {
-      console.error("[OpenAI] gpt4 filter", e);
-    }
-  }
 
   try {
     const res = await fetch(fetchUrl, fetchOptions);
 
-    // Extract the OpenAI-Organization header from the response
-    const openaiOrganizationHeader = res.headers.get("OpenAI-Organization");
-
-    // Check if serverConfig.openaiOrgId is defined and not an empty string
-    if (serverConfig.openaiOrgId && serverConfig.openaiOrgId.trim() !== "") {
-      // If openaiOrganizationHeader is present, log it; otherwise, log that the header is not present
-      console.log("[Org ID]", openaiOrganizationHeader);
-    } else {
-      console.log("[Org ID] is not set up.");
+    // Copy only safe response headers; never forward cookies or auth headers.
+    const newHeaders = new Headers();
+    const passthrough = [
+      "content-type",
+      "cache-control",
+      "retry-after",
+      "x-request-id",
+      "x-ratelimit-limit-requests",
+      "x-ratelimit-remaining-requests",
+      "x-ratelimit-reset-requests",
+    ];
+    for (const name of passthrough) {
+      const value = res.headers.get(name);
+      if (value) newHeaders.set(name, value);
     }
-
-    // to prevent browser prompt for credentials
-    const newHeaders = new Headers(res.headers);
     newHeaders.delete("www-authenticate");
-    // to disable nginx buffering
-    newHeaders.set("X-Accel-Buffering", "no");
-
-    // Conditionally delete the OpenAI-Organization header from the response if [Org ID] is undefined or empty (not setup in ENV)
-    // Also, this is to prevent the header from being sent to the client
-    if (!serverConfig.openaiOrgId || serverConfig.openaiOrgId.trim() === "") {
-      newHeaders.delete("OpenAI-Organization");
-    }
-
-    // The latest version of the OpenAI API forced the content-encoding to be "br" in json response
-    // So if the streaming is disabled, we need to remove the content-encoding header
-    // Because Vercel uses gzip to compress the response, if we don't remove the content-encoding header
-    // The browser will try to decode the response with brotli and fail
+    // Vercel compresses responses; avoid stale upstream content-encoding.
     newHeaders.delete("content-encoding");
+    newHeaders.set("X-Accel-Buffering", "no");
+    newHeaders.set("Cache-Control", "no-store");
 
     return new Response(res.body, {
       status: res.status,
       statusText: res.statusText,
       headers: newHeaders,
     });
+  } catch (e) {
+    console.error("[OpenAI] upstream request failed", e);
+    return jsonError("upstream request failed", 502);
   } finally {
     clearTimeout(timeoutId);
   }

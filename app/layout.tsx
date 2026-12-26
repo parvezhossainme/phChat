@@ -4,16 +4,40 @@ import "./styles/markdown.scss";
 import "./styles/highlight.scss";
 import { getClientConfig } from "./config/client";
 import type { Metadata, Viewport } from "next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
-import { getServerSideConfig } from "./config/server";
 
 export const metadata: Metadata = {
-  title: "NextChat",
-  description: "Your personal AI assistant.",
+  title: "phChat — Personal AI Assistant",
+  description: "Your personal multi-model AI assistant.",
+  applicationName: "phChat",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/phchat-icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    shortcut: ["/favicon.ico"],
+  },
   appleWebApp: {
-    title: "NextChat",
+    title: "phChat",
     statusBarStyle: "default",
+  },
+  openGraph: {
+    title: "phChat — Personal AI Assistant",
+    description: "Your personal multi-model AI assistant.",
+    siteName: "phChat",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "phChat — Personal AI Assistant",
+    description: "Your personal multi-model AI assistant.",
+  },
+  robots: {
+    index: false,
+    follow: false,
   },
 };
 
@@ -32,8 +56,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const serverConfig = getServerSideConfig();
-
   return (
     <html lang="en">
       <head>
@@ -42,31 +64,9 @@ export default function RootLayout({
           name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
         />
-        <link
-          rel="manifest"
-          href="/site.webmanifest"
-          crossOrigin="use-credentials"
-        ></link>
         <script src="/serviceWorkerRegister.js" defer></script>
       </head>
-      <body>
-        {children}
-        {serverConfig?.isVercel && (
-          <>
-            <SpeedInsights />
-          </>
-        )}
-        {serverConfig?.gtmId && (
-          <>
-            <GoogleTagManager gtmId={serverConfig.gtmId} />
-          </>
-        )}
-        {serverConfig?.gaId && (
-          <>
-            <GoogleAnalytics gaId={serverConfig.gaId} />
-          </>
-        )}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

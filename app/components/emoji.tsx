@@ -21,13 +21,8 @@ import BotIconHunyuan from "../icons/llm-icons/hunyuan.svg";
 import BotIconDoubao from "../icons/llm-icons/doubao.svg";
 import BotIconChatglm from "../icons/llm-icons/chatglm.svg";
 
-export function getEmojiUrl(unified: string, style: EmojiStyle) {
-  // Whoever owns this Content Delivery Network (CDN), I am using your CDN to serve emojis
-  // Old CDN broken, so I had to switch to this one
-  // Author: https://github.com/H0llyW00dzZ
-  return `https://fastly.jsdelivr.net/npm/emoji-datasource-apple/img/${style}/64/${unified}.png`;
-}
-
+// phChat: render emojis natively from the OS font instead of fetching images
+// from a third-party CDN (removes external requests and privacy leakage).
 export function AvatarPicker(props: {
   onEmojiClick: (emojiId: string) => void;
 }) {
@@ -36,7 +31,7 @@ export function AvatarPicker(props: {
       width={"100%"}
       lazyLoadEmojis
       theme={EmojiTheme.AUTO}
-      getEmojiUrl={getEmojiUrl}
+      emojiStyle={EmojiStyle.NATIVE}
       onEmojiClick={(e) => {
         props.onEmojiClick(e.unified);
       }}
@@ -103,8 +98,8 @@ export function EmojiAvatar(props: { avatar: string; size?: number }) {
   return (
     <Emoji
       unified={props.avatar}
+      emojiStyle={EmojiStyle.NATIVE}
       size={props.size ?? 18}
-      getEmojiUrl={getEmojiUrl}
     />
   );
 }

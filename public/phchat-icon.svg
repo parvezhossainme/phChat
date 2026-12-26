@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="phchat-bg" x1="72" y1="56" x2="440" y2="456" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6366F1"/>
+      <stop offset="0.55" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="phchat-shine" x1="256" y1="32" x2="256" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#phchat-bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#phchat-shine)"/>
+  <path d="M192 144H320C355.346 144 384 172.654 384 208V320C384 355.346 355.346 384 320 384H248L184 440V384H192C156.654 384 128 355.346 128 320V208C128 172.654 156.654 144 192 144Z" fill="#FFFFFF"/>
+  <g stroke="#4F46E5" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M182 226V342"/>
+    <circle cx="218" cy="282" r="36"/>
+    <path d="M272 210V342"/>
+    <path d="M272 276C272 257.222 287.222 242 306 242C324.778 242 340 257.222 340 276V342"/>
+  </g>
+</svg>

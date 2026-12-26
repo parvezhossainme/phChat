@@ -1,19 +1,7 @@
-import { sendGAEvent } from "@next/third-parties/google";
+// phChat: analytics/tracking events from upstream NextChat are disabled.
+// These no-op exports keep call sites compatible with upstream code.
 
-export function trackConversationGuideToCPaymentClick() {
-  sendGAEvent("event", "ConversationGuideToCPaymentClick", { value: 1 });
-}
-
-export function trackAuthorizationPageButtonToCPaymentClick() {
-  sendGAEvent("event", "AuthorizationPageButtonToCPaymentClick", { value: 1 });
-}
-
-export function trackAuthorizationPageBannerToCPaymentClick() {
-  sendGAEvent("event", "AuthorizationPageBannerToCPaymentClick", {
-    value: 1,
-  });
-}
-
-export function trackSettingsPageGuideToCPaymentClick() {
-  sendGAEvent("event", "SettingsPageGuideToCPaymentClick", { value: 1 });
-}
+export function trackConversationGuideToCPaymentClick() {}
+export function trackAuthorizationPageButtonToCPaymentClick() {}
+export function trackAuthorizationPageBannerToCPaymentClick() {}
+export function trackSettingsPageGuideToCPaymentClick() {}

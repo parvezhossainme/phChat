@@ -1,6 +1,11 @@
 import md5 from "spark-md5";
 import { DEFAULT_MODELS, DEFAULT_GA_ID } from "../constant";
 import { isGPT4Model } from "../utils/model";
+import {
+  PCHAT_CUSTOM_MODELS,
+  PCHAT_DEFAULT_MODEL,
+  PCHAT_VISION_MODELS,
+} from "./phchat";
 
 declare global {
   namespace NodeJS {
@@ -113,20 +118,27 @@ const ACCESS_CODES = (function getAccessCodes(): Set<string> {
   }
 })();
 
+function envFlag(name: string): boolean {
+  const value = process.env[name];
+  if (!value) return false;
+  return value === "1" || value.toLowerCase() === "true";
+}
+
 function getApiKey(keys?: string) {
   const apiKeyEnvVar = keys ?? "";
-  const apiKeys = apiKeyEnvVar.split(",").map((v) => v.trim());
-  const randomIndex = Math.floor(Math.random() * apiKeys.length);
-  const apiKey = apiKeys[randomIndex];
-  if (apiKey) {
-    console.log(
-      `[Server Config] using ${randomIndex + 1} of ${
-        apiKeys.length
-      } api key - ${apiKey}`,
-    );
+  const apiKeys = apiKeyEnvVar
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+  if (apiKeys.length === 0) {
+    return undefined;
   }
-
-  return apiKey;
+  const randomIndex = Math.floor(Math.random() * apiKeys.length);
+  // Never log the key itself. Only the slot number is safe to log.
+  console.log(
+    `[Server Config] using ${randomIndex + 1} of ${apiKeys.length} api key`,
+  );
+  return apiKeys[randomIndex];
 }
 
 export const getServerSideConfig = () => {
@@ -136,10 +148,12 @@ export const getServerSideConfig = () => {
     );
   }
 
-  const disableGPT4 = !!process.env.DISABLE_GPT4;
-  let customModels = process.env.CUSTOM_MODELS ?? "";
-  let defaultModel = process.env.DEFAULT_MODEL ?? "";
-  let visionModels = process.env.VISION_MODELS ?? "";
+  const disableGPT4 = envFlag("DISABLE_GPT4");
+  // Fall back to the built-in verified phChat catalog when env vars are
+  // omitted so the UI and server allowlist stay in sync.
+  let customModels = process.env.CUSTOM_MODELS || PCHAT_CUSTOM_MODELS;
+  let defaultModel = process.env.DEFAULT_MODEL || PCHAT_DEFAULT_MODEL;
+  let visionModels = process.env.VISION_MODELS || PCHAT_VISION_MODELS;
 
   if (disableGPT4) {
     if (customModels) customModels += ",";
@@ -265,10 +279,10 @@ export const getServerSideConfig = () => {
     proxyUrl: process.env.PROXY_URL,
     isVercel: !!process.env.VERCEL,
 
-    hideUserApiKey: !!process.env.HIDE_USER_API_KEY,
+    hideUserApiKey: envFlag("HIDE_USER_API_KEY"),
     disableGPT4,
-    hideBalanceQuery: !process.env.ENABLE_BALANCE_QUERY,
-    disableFastLink: !!process.env.DISABLE_FAST_LINK,
+    hideBalanceQuery: !envFlag("ENABLE_BALANCE_QUERY"),
+    disableFastLink: envFlag("DISABLE_FAST_LINK"),
     customModels,
     defaultModel,
     visionModels,

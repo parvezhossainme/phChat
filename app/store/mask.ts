@@ -98,6 +98,10 @@ export const useMaskStore = createPersistStore(
             modelConfig: {
               ...config.modelConfig,
               ...m.modelConfig,
+              // phChat: built-in masks must never select a hidden/upstream
+              // model; always use the user's current (allowed) model.
+              model: config.modelConfig.model,
+              providerName: config.modelConfig.providerName,
             },
           }) as Mask,
       );
