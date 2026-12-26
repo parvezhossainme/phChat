@@ -20,3 +20,22 @@ export function useAllModels() {
 
   return models;
 }
+
+/**
+ * Models that can be selected in the UI: only available ones, with the
+ * configured default model first.
+ */
+export function useAvailableModels() {
+  const allModels = useAllModels();
+  return useMemo(() => {
+    const available = allModels.filter((m) => m.available);
+    const defaultModel = available.find((m) => m.isDefault);
+    if (defaultModel) {
+      return [
+        defaultModel,
+        ...available.filter((m) => m !== defaultModel),
+      ];
+    }
+    return available;
+  }, [allModels]);
+}

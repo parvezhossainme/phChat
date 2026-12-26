@@ -97,6 +97,18 @@ const cn = {
       Settings: "对话设置",
       UploadImage: "上传图片",
     },
+    ModelSelector: {
+      Select: "选择模型",
+      Placeholder: "搜索模型...",
+      Free: "免费",
+      AgentPass: "Agent Pass",
+      Other: "其他",
+      Vision: "视觉",
+      Reasoning: "推理",
+      NoModels: "未找到模型",
+      Clear: "清除搜索",
+      Footer: "↑↓ 选择 · Enter 确认 · Esc 关闭",
+    },
     Rename: "重命名对话",
     Typing: "正在输入…",
     Input: (submitKey: string) => {

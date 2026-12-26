@@ -93,6 +93,18 @@ const bn: PartialLocaleType = {
       Settings: "চ্যাট সেটিংস",
       UploadImage: "চিত্র আপলোড করুন",
     },
+    ModelSelector: {
+      Select: "মডেল নির্বাচন করুন",
+      Placeholder: "মডেল খুঁজুন...",
+      Free: "ফ্রি",
+      AgentPass: "Agent Pass",
+      Other: "অন্যান্য",
+      Vision: "ভিশন",
+      Reasoning: "রিজনিং",
+      NoModels: "কোনো মডেল পাওয়া যায়নি",
+      Clear: "সার্চ মুছুন",
+      Footer: "↑↓ চলুন · Enter নির্বাচন · Esc বন্ধ",
+    },
     Rename: "চ্যাট নাম পরিবর্তন করুন",
     Typing: "লিখছে…",
     Input: (submitKey: string) => {

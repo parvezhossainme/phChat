@@ -99,6 +99,18 @@ const en: LocaleType = {
       Settings: "Settings",
       UploadImage: "Upload Images",
     },
+    ModelSelector: {
+      Select: "Select model",
+      Placeholder: "Search models...",
+      Free: "Free",
+      AgentPass: "Agent Pass",
+      Other: "Other",
+      Vision: "Vision",
+      Reasoning: "Reasoning",
+      NoModels: "No models found",
+      Clear: "Clear search",
+      Footer: "↑↓ navigate · Enter select · Esc close",
+    },
     Rename: "Rename Chat",
     Typing: "Typing…",
     Input: (submitKey: string) => {
