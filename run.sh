@@ -42,7 +42,7 @@ case "$MODE" in
     echo "==> Building phChat"
     "${YARN[@]}" build
     echo "==> Starting phChat on http://localhost:${PORT}"
-    exec npx next start -p "${PORT}"
+    PORT="${PORT}" exec node scripts/start-standalone.mjs
     ;;
   *)
     echo "Usage: ./run.sh [start|dev|build]" >&2

@@ -60,7 +60,7 @@ const DEFAULT_SILICONFLOW_URL = isApp
   ? SILICONFLOW_BASE_URL
   : ApiPath.SiliconFlow;
 
-const DEFAULT_AI302_URL = isApp ? AI302_BASE_URL : ApiPath["302.AI"];
+const DEFAULT_AI302_URL = isApp ? AI302_BASE_URL : ApiPath.AI302;
 
 export type AuthUser = {
   id: string;
@@ -161,7 +161,7 @@ const DEFAULT_ACCESS_STATE = {
   visionModels: "",
 
   // tts config
-  edgeTTSVoiceName: "zh-CN-YunxiNeural",
+  edgeTTSVoiceName: "en-US-AriaNeural",
 };
 
 export const useAccessStore = createPersistStore(
@@ -298,7 +298,7 @@ export const useAccessStore = createPersistStore(
   }),
   {
     name: StoreKey.Access,
-    version: 3,
+    version: 4,
     // Never persist auth session/user state; it is re-fetched from the server.
     partialize: (state: any) => ({
       ...state,
@@ -317,6 +317,15 @@ export const useAccessStore = createPersistStore(
         delete state.needCode;
         state.user = null;
         state.authChecked = false;
+      }
+      if (version < 4) {
+        // phChat: English is the primary language; drop the old Chinese TTS voice.
+        if (
+          typeof state.edgeTTSVoiceName === "string" &&
+          state.edgeTTSVoiceName.startsWith("zh-")
+        ) {
+          state.edgeTTSVoiceName = "en-US-AriaNeural";
+        }
       }
 
       return state;

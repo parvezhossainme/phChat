@@ -445,7 +445,9 @@ export function MaskPage() {
   const maskStore = useMaskStore();
   const chatStore = useChatStore();
 
-  const filterLang = maskStore.language;
+  const storedLang = maskStore.language;
+  const filterLang =
+    storedLang && AllLangs.includes(storedLang) ? storedLang : undefined;
 
   const allMasks = maskStore
     .getAll()
@@ -591,7 +593,7 @@ export function MaskPage() {
                     <div className={styles["mask-name"]}>{m.name}</div>
                     <div className={clsx(styles["mask-info"], "one-line")}>
                       {`${Locale.Mask.Item.Info(m.context.length)} / ${
-                        ALL_LANG_OPTIONS[m.lang]
+                        ALL_LANG_OPTIONS[m.lang] ?? ALL_LANG_OPTIONS.en
                       } / ${m.modelConfig.model}`}
                     </div>
                   </div>

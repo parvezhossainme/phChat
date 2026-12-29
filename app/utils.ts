@@ -267,6 +267,44 @@ export function getMessageTextContentWithoutThinking(message: RequestMessage) {
     .trim();
 }
 
+/**
+ * Splits an assistant message into its leading thinking blockquote and the
+ * final answer. `streamWithThink` stores reasoning as markdown blockquote
+ * lines (`> ...`) and separates it from the answer with a blank line.
+ */
+export function splitThinkingContent(content: string): {
+  thinking: string;
+  answer: string;
+} {
+  const normalized = content.replace(/\r\n/g, "\n");
+  if (!/^\s*>/.test(normalized)) {
+    return { thinking: "", answer: content };
+  }
+
+  // The answer starts after the first blank line that is not followed by
+  // another blockquote line (thinking paragraphs are stored as "\n\n> ").
+  const separator = /\n[ \t]*\n(?![ \t]*>)/;
+  const separatorMatch = separator.exec(normalized);
+  const thinkingRaw = separatorMatch
+    ? normalized.slice(0, separatorMatch.index)
+    : normalized;
+  const answer = separatorMatch
+    ? normalized.slice(separatorMatch.index + separatorMatch[0].length)
+    : "";
+
+  const thinking = thinkingRaw
+    .split("\n")
+    .map((line) => line.replace(/^\s*>\s?/, ""))
+    .join("\n")
+    .trim();
+
+  return { thinking, answer: answer.trimStart() };
+}
+
+export function getMessageAnswerText(message: RequestMessage) {
+  return splitThinkingContent(getMessageTextContent(message)).answer;
+}
+
 export function getMessageImages(message: RequestMessage): string[] {
   if (typeof message.content === "string") {
     return [];

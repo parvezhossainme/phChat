@@ -3,6 +3,8 @@ import {
   semverCompare,
   getMessageTextContent,
   getMessageTextContentWithoutThinking,
+  getMessageAnswerText,
+  splitThinkingContent,
   getMessageImages,
   isDalle3,
   getModelSizes,
@@ -89,6 +91,66 @@ describe("getMessageTextContentWithoutThinking", () => {
     expect(getMessageTextContentWithoutThinking(msg)).toBe(
       "line one\nline two",
     );
+  });
+});
+
+describe("splitThinkingContent", () => {
+  test("returns content as the answer when there is no thinking", () => {
+    expect(splitThinkingContent("Hello there")).toEqual({
+      thinking: "",
+      answer: "Hello there",
+    });
+  });
+
+  test("splits leading blockquote thinking from the answer", () => {
+    expect(
+      splitThinkingContent("> reasoning step\n\nfinal answer"),
+    ).toEqual({
+      thinking: "reasoning step",
+      answer: "final answer",
+    });
+  });
+
+  test("keeps multi-paragraph thinking together", () => {
+    const { thinking, answer } = splitThinkingContent(
+      "> first paragraph\n\n> second paragraph\n\nAnswer line one\n\nAnswer line two",
+    );
+    expect(thinking).toBe("first paragraph\n\nsecond paragraph");
+    expect(answer).toBe("Answer line one\n\nAnswer line two");
+  });
+
+  test("handles blockquote continuation lines and strips '>' prefixes", () => {
+    const { thinking, answer } = splitThinkingContent(
+      "> line one\ncontinuation line\n> line three\n\nDone",
+    );
+    expect(thinking).toBe("line one\ncontinuation line\nline three");
+    expect(answer).toBe("Done");
+  });
+
+  test("returns empty answer while thinking is still streaming", () => {
+    expect(splitThinkingContent("> still thinking...")).toEqual({
+      thinking: "still thinking...",
+      answer: "",
+    });
+  });
+
+  test("handles CRLF line endings", () => {
+    expect(
+      splitThinkingContent("> reasoning\r\n\r\nfinal answer"),
+    ).toEqual({
+      thinking: "reasoning",
+      answer: "final answer",
+    });
+  });
+});
+
+describe("getMessageAnswerText", () => {
+  test("returns only the answer part of a message", () => {
+    const msg: RequestMessage = {
+      role: "assistant",
+      content: "> hidden reasoning\n\nvisible answer",
+    };
+    expect(getMessageAnswerText(msg)).toBe("visible answer");
   });
 });
 

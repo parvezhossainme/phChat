@@ -22,8 +22,6 @@ import LoadingIcon from "../icons/three-dots.svg";
 import LoadingButtonIcon from "../icons/loading.svg";
 import PromptIcon from "../icons/prompt.svg";
 import MaskIcon from "../icons/mask.svg";
-import MaxIcon from "../icons/max.svg";
-import MinIcon from "../icons/min.svg";
 import ResetIcon from "../icons/reload.svg";
 import ReloadIcon from "../icons/reload.svg";
 import BreakIcon from "../icons/break.svg";
@@ -64,8 +62,10 @@ import {
 import {
   autoGrowTextArea,
   copyToClipboard,
+  getMessageAnswerText,
   getMessageImages,
   getMessageTextContent,
+  splitThinkingContent,
   isDalle3,
   isVisionModel,
   safeLocalStorage,
@@ -114,14 +114,12 @@ import { useMaskStore } from "../store/mask";
 import { ChatCommandPrefix, useChatCommand, useCommand } from "../command";
 import { prettyObject } from "../utils/format";
 import { ExportMessageModal } from "./exporter";
-import { getClientConfig } from "../config/client";
 import { useAllModels, useAvailableModels } from "../utils/hooks";
 import { ClientApi, MultimodalContent } from "../client/api";
 import { createTTSPlayer } from "../utils/audio";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "../utils/ms_edge_tts";
 
 import { isEmpty } from "lodash-es";
-import { getModelProvider } from "../utils/model";
 import { RealtimeChat } from "@/app/components/realtime-chat";
 import clsx from "clsx";
 import { getAvailableClientsCount, isMcpEnabled } from "../mcp/actions";
@@ -446,6 +444,40 @@ export function ChatAction(props: {
       <div className={styles["text"]} ref={textRef}>
         {props.text}
       </div>
+    </div>
+  );
+}
+
+function getMessageCopyText(message: ChatMessage) {
+  return message.role === "user"
+    ? getMessageTextContent(message)
+    : getMessageAnswerText(message);
+}
+
+function ThinkingBlock(props: { content: string; streaming?: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const label = expanded
+    ? Locale.Chat.Thinking.Hide
+    : props.streaming
+    ? Locale.Chat.Thinking.Label
+    : Locale.Chat.Thinking.Show;
+
+  return (
+    <div className={styles["chat-thinking"]}>
+      <button
+        type="button"
+        className={styles["chat-thinking-toggle"]}
+        aria-expanded={expanded}
+        onClick={() => setExpanded((v) => !v)}
+      >
+        <span className={styles["chat-thinking-chevron"]} aria-hidden>
+          {expanded ? "▾" : "▸"}
+        </span>
+        <span>{label}</span>
+      </button>
+      {expanded && (
+        <div className={styles["chat-thinking-panel"]}>{props.content}</div>
+      )}
     </div>
   );
 }
@@ -1395,10 +1427,7 @@ function _Chat() {
 
   const [showPromptModal, setShowPromptModal] = useState(false);
 
-  const clientConfig = useMemo(() => getClientConfig(), []);
-
   const autoFocus = !isMobileScreen; // wont auto focus on mobile screen
-  const showMaxIcon = !isMobileScreen && !clientConfig?.isApp;
 
   useCommand({
     fill: setUserInput,
@@ -1595,7 +1624,7 @@ function _Chat() {
           .filter((message) => message.role !== "user")
           .pop();
         if (lastNonUserMessage) {
-          const lastMessageContent = getMessageTextContent(lastNonUserMessage);
+          const lastMessageContent = getMessageCopyText(lastNonUserMessage);
           copyToClipboard(lastMessageContent);
         }
       }
@@ -1650,10 +1679,7 @@ function _Chat() {
 
           <div className={styles["chat-header-info"]}>
             <div
-              className={clsx(
-                "window-header-title",
-                styles["chat-body-title"],
-              )}
+              className={clsx("window-header-title", styles["chat-body-title"])}
             >
               <div
                 className={clsx(
@@ -1710,21 +1736,6 @@ function _Chat() {
                 }}
               />
             </div>
-            {showMaxIcon && (
-              <div className="window-action-button">
-                <IconButton
-                  icon={config.tightBorder ? <MinIcon /> : <MaxIcon />}
-                  bordered
-                  title={Locale.Chat.Actions.FullScreen}
-                  aria={Locale.Chat.Actions.FullScreen}
-                  onClick={() => {
-                    config.update(
-                      (config) => (config.tightBorder = !config.tightBorder),
-                    );
-                  }}
-                />
-              </div>
-            )}
           </div>
 
           <PromptToast
@@ -1759,6 +1770,11 @@ function _Chat() {
 
                   const shouldShowClearContextDivider =
                     i === clearContextIndex - 1;
+
+                  const messageText = getMessageTextContent(message);
+                  const { thinking, answer } = isUser
+                    ? { thinking: "", answer: messageText }
+                    : splitThinkingContent(messageText);
 
                   return (
                     <Fragment key={message.id}>
@@ -1874,7 +1890,7 @@ function _Chat() {
                                         icon={<CopyIcon />}
                                         onClick={() =>
                                           copyToClipboard(
-                                            getMessageTextContent(message),
+                                            getMessageCopyText(message),
                                           )
                                         }
                                       />
@@ -1932,12 +1948,18 @@ function _Chat() {
                             </div>
                           )}
                           <div className={styles["chat-message-item"]}>
+                            {thinking && (
+                              <ThinkingBlock
+                                content={thinking}
+                                streaming={message.preview || message.streaming}
+                              />
+                            )}
                             <Markdown
                               key={message.streaming ? "loading" : "done"}
-                              content={getMessageTextContent(message)}
+                              content={answer}
                               loading={
                                 (message.preview || message.streaming) &&
-                                message.content.length === 0 &&
+                                messageText.length === 0 &&
                                 !isUser
                               }
                               //   onContextMenu={(e) => onRightClick(e, message)} // hard to use

@@ -426,7 +426,7 @@
   margin-top: 5px;
   .chat-message-tool {
     display: flex;
-    align-items: end;
+    align-items: flex-end;
     svg {
       margin-left: 5px;
       margin-right: 5px;
@@ -784,6 +784,53 @@
   border: var(--border-in-light);
   border-radius: var(--ph-radius-sm);
   box-shadow: var(--card-shadow);
+}
+
+.chat-thinking {
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.chat-thinking-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: var(--border-in-light);
+  border-radius: var(--ph-radius-sm);
+  background: transparent;
+  color: var(--ph-muted);
+  font-family: var(--ph-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
+.chat-thinking-chevron {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.chat-thinking-panel {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  color: var(--ph-muted);
+  font-family: var(--ph-mono);
+  font-size: 0.92em;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .chat-message-user > .chat-message-container > .chat-message-item {
